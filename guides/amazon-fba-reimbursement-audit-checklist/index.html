@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon FBA Reimbursement Audit Checklist: Lost, Damaged &amp; Returns | Mapline Ops</title>
+  <meta name="description" content="A step-by-step Amazon FBA reimbursement audit checklist: pull the Inventory Ledger, Customer Returns and Reimbursements reports, net lost and damaged units against found units and reimbursements, check inbound shortages, and track claim deadlines.">
+  <link rel="canonical" href="https://maplineops-fba-auditor.pages.dev/guides/amazon-fba-reimbursement-audit-checklist/">
+  <meta property="og:title" content="Amazon FBA Reimbursement Audit Checklist: Lost, Damaged &amp; Returns | Mapline Ops">
+  <meta property="og:description" content="A step-by-step Amazon FBA reimbursement audit checklist: pull the Inventory Ledger, Customer Returns and Reimbursements reports, net lost and damaged units against found units and reimbursements, check inbound shortages, and track claim deadlines.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-fba-auditor.pages.dev/guides/amazon-fba-reimbursement-audit-checklist/">
+  <meta property="og:site_name" content="Mapline Ops">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23047857'/%3E%3Cpath d='M5 6h14v12H5z' fill='none' stroke='white' stroke-width='1.7'/%3E%3Cpath d='M8 10h6M8 13h8M8 16h4' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='16.5' cy='15.5' r='2.2' fill='none' stroke='%23FBBF24' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Amazon FBA Reimbursement Audit Checklist: Find Lost, Damaged and Missing Units","description":"A step-by-step Amazon FBA reimbursement audit checklist: pull the Inventory Ledger, Customer Returns and Reimbursements reports, net lost and damaged units against found units and reimbursements, check inbound shortages, and track claim deadlines.","url":"https://maplineops-fba-auditor.pages.dev/guides/amazon-fba-reimbursement-audit-checklist/","datePublished":"2026-12-24","dateModified":"2026-12-24","inLanguage":"en","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-fba-auditor.pages.dev/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maplineops-fba-auditor.pages.dev/guides/amazon-fba-reimbursement-audit-checklist/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which reports do I need for an FBA reimbursement audit?","acceptedAnswer":{"@type":"Answer","text":"Most audits use the Inventory Ledger (or Inventory Adjustments), the FBA customer returns report and the Reimbursements report, plus inbound shipment details if you check receiving shortages. Download them for the same date range."}},{"@type":"Question","name":"Does a lost unit always mean Amazon owes me a reimbursement?","acceptedAnswer":{"@type":"Answer","text":"No. Amazon reimburses many losses automatically, and lost units are often found later. Net lost and damaged units against found units and reimbursements, then check the Inventory Defect and Reimbursement portal before filing."}},{"@type":"Question","name":"How long do I have to file an FBA reimbursement claim?","acceptedAnswer":{"@type":"Answer","text":"It depends on the type of discrepancy, and Amazon changes its windows. The auditor's defaults for US Seller Central are 60 days for warehouse lost or damaged units, customer returns flagged after 45 days and closed at 120, and 270 days after delivery for inbound shortages. Confirm the current window in Seller Central."}},{"@type":"Question","name":"How is the reimbursement value estimated?","acceptedAnswer":{"@type":"Answer","text":"The auditor estimates open units at your sourcing cost. Since March 2025 Amazon generally reimburses lost or damaged inventory at manufacturing cost, and customer-return claims can be based on the refund minus fees, so treat estimates as a guide."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Amazon FBA Reimbursement CSV Auditor","item":"https://maplineops-fba-auditor.pages.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://maplineops-fba-auditor.pages.dev/guides/"},{"@type":"ListItem","position":3,"name":"Reimbursement Audit Checklist","item":"https://maplineops-fba-auditor.pages.dev/guides/amazon-fba-reimbursement-audit-checklist/"}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#047857"/><path d="M5 6h14v12H5z" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M8 10h6M8 13h8M8 16h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/></svg></span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">FBA Reimbursement Auditor</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">FBA Auditor</a>
+          <a class="nav-link is-active" href="/guides/" aria-current="true">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Seller reports stay in your browser</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Amazon FBA Reimbursement CSV Auditor</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Reimbursement Audit Checklist</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">Monthly FBA audit checklist</div>
+          <h1>Amazon FBA Reimbursement Audit Checklist: Find Lost, Damaged and Missing Units</h1>
+          <p class="article-lead">Amazon reimburses many FBA losses automatically, but some units still slip through: inventory marked lost or damaged in the warehouse, customer returns that were refunded but never came back, and inbound shipments that were received short. This checklist walks through a repeatable audit of your Seller Central report exports so you can find those discrepancies, check whether Amazon already paid for them, and see which claim windows are still open.</p>
+          <div class="article-meta">
+            <span>Updated Dec 24, 2026</span>
+            <span>9 min read</span>
+            <span>Warehouse, returns &amp; inbound</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="why">Why Audit FBA Reimbursements</h2>
+          <p>FBA inventory moves through receiving, storage, picking, returns and removals, and each step can create an adjustment. Amazon's systems often find and reimburse losses on their own, which is why a missing unit is not automatically money owed to you. An audit is about finding the smaller set of cases where units went missing, were not found again, and were not reimbursed, and where the claim window has not closed.</p>
+          <ul>
+            <li><strong>Warehouse losses and damage.</strong> Units marked misplaced or damaged while in Amazon's care.</li>
+            <li><strong>Customer returns.</strong> Orders refunded to the buyer where the returned unit never shows up back in your inventory.</li>
+            <li><strong>Inbound shortages.</strong> Shipments where Amazon received fewer units than you sent.</li>
+            <li><strong>Reversals.</strong> Earlier reimbursements that Amazon later took back, for example because the unit was found.</li>
+          </ul>
+
+          <h2 id="reports">Step 1: Download the Right Reports</h2>
+          <p>Start with the same date range in every report. In Seller Central, the reports most sellers use for this audit are:</p>
+          <ul class="checklist">
+            <li><strong>Inventory Ledger</strong> (detailed view) or the older <strong>Inventory Adjustments</strong> report, which lists lost, damaged and found events by SKU and FNSKU.</li>
+            <li><strong>FBA customer returns</strong> report, which shows returned orders, return dates and the condition or disposition of each unit.</li>
+            <li><strong>Reimbursements</strong> report, which lists what Amazon paid, the reason, and any reversals.</li>
+            <li><strong>Inbound shipment</strong> details, if you want to check receiving shortages.</li>
+            <li>Your <strong>sourcing cost per SKU</strong>, so open units can be valued. Keep the original files unchanged so every number can be traced back.</li>
+          </ul>
+          <p>Save spreadsheet files as CSV or TSV before you work with them.</p>
+
+          <h2 id="warehouse">Step 2: Net Warehouse Lost and Damaged Units</h2>
+          <p>For each SKU, add up the units marked lost or damaged by Amazon, then subtract units later marked found and units Amazon already reimbursed for warehouse loss or damage. Reimbursement reversals add units back to the open count.</p>
+          <div class="formula-card" tabindex="0" role="region" aria-label="Open warehouse units formula">Open units = lost or damaged units &minus; found units &minus; reimbursed units (net of reversals)
+Estimated value = open units &times; your sourcing cost</div>
+          <p>If the Inventory Ledger includes an &ldquo;Unreconciled Quantity&rdquo; column, it can be a useful cross-check, because it shows units Amazon has not yet matched to a found unit or a reimbursement.</p>
+
+          <h2 id="returns">Step 3: Check Customer Returns</h2>
+          <p>Match refunded orders against the returns report and the reimbursements report. A return is worth reviewing when the buyer was refunded, the unit never came back into inventory, and no customer-return reimbursement was issued for that order. Returns need a waiting period before they are worth claiming, because units often arrive back late. The companion guide, <a href="/guides/fba-customer-return-45-day-reimbursement-guide/">FBA customer return reimbursement timing</a>, covers that timing in detail.</p>
+
+          <h2 id="inbound">Step 4: Check Inbound Shortages</h2>
+          <p>For each inbound shipment, compare the units you shipped or expected against the units Amazon received. Subtract any inbound reimbursement Amazon already paid for that shipment and SKU. Keep your shipping records, packing lists and proof of delivery with the shipment, because inbound claims usually depend on showing what was sent.</p>
+
+          <h2 id="reversals">Step 5: Review Reversals</h2>
+          <p>Reimbursement reversals are clawbacks of earlier payments. List them separately so you can see why a reimbursement disappeared and whether the related unit was found and returned to inventory. A reversal can reopen units that looked settled.</p>
+
+          <h2 id="deadlines">Step 6: Track Claim Deadlines</h2>
+          <p>Every discrepancy has a window. The defaults below are the windows commonly published for US Seller Central and used by the free auditor; Amazon changes them, so confirm the current window in Seller Central before filing.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Default FBA claim windows used by the auditor">
+            <table class="spec-table">
+              <caption class="sr-only" style="position:absolute;left:-9999px">Default claim windows used by the FBA Reimbursement Auditor</caption>
+              <thead><tr><th scope="col">Discrepancy</th><th scope="col">Default window</th><th scope="col">Measured from</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Warehouse lost or damaged</th><td class="mono">60 days</td><td>The adjustment date</td></tr>
+                <tr><th scope="row">Customer return not received</th><td class="mono">After 45 days, closes at 120</td><td>The refund date</td></tr>
+                <tr><th scope="row">Inbound shortage</th><td class="mono">270 days (about 9 months)</td><td>Delivery of the shipment</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="log">Step 7: Keep a Claim Log</h2>
+          <ul class="checklist">
+            <li>Record each discrepancy with SKU, FNSKU, order, adjustment or shipment ID, units, dates and estimated value.</li>
+            <li>Check the Inventory Defect and Reimbursement portal before filing, because Amazon may already have reimbursed the unit.</li>
+            <li>Note the case ID and outcome for every claim you file, and recheck later for reversals.</li>
+            <li>Value open units realistically. Since March 2025 Amazon generally reimburses lost or damaged inventory at manufacturing cost, and customer-return claims can be based on the refund minus fees.</li>
+          </ul>
+
+          <h2 id="example">Worked Example</h2>
+          <p>Suppose the ledger for one SKU shows 6 units misplaced and 1 unit damaged, and later 2 units found. The reimbursements report shows 1 unit reimbursed as lost in the warehouse and no reversal. Open units are 7 &minus; 2 &minus; 1 = 4. At a sourcing cost of $8.50 per unit, the estimated value is $34.00, and the claim-by date is 60 days after the adjustment. Before filing, check whether Amazon reimbursed those units automatically after your report was downloaded.</p>
+          <p>The free <a href="/">Amazon FBA Reimbursement CSV Auditor</a> runs these steps in your browser: it detects each report type, nets lost and damaged units against found units and reimbursements, flags returns and inbound shortages, counts down each deadline, and writes a Seller Central case template you can edit and paste.</p>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Which reports do I need for an FBA reimbursement audit?</summary>
+              <div class="faq-answer"><p>Most audits use the Inventory Ledger (or Inventory Adjustments), the FBA customer returns report and the Reimbursements report, plus inbound shipment details if you check receiving shortages. Download them for the same date range.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>Does a lost unit always mean Amazon owes me a reimbursement?</summary>
+              <div class="faq-answer"><p>No. Amazon reimburses many losses automatically, and lost units are often found later. Net lost and damaged units against found units and reimbursements, then check the Inventory Defect and Reimbursement portal before filing.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How long do I have to file an FBA reimbursement claim?</summary>
+              <div class="faq-answer"><p>It depends on the type of discrepancy, and Amazon changes its windows. The auditor's defaults for US Seller Central are 60 days for warehouse lost or damaged units, customer returns flagged after 45 days and closed at 120, and 270 days after delivery for inbound shortages. Confirm the current window in Seller Central.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How is the reimbursement value estimated?</summary>
+              <div class="faq-answer"><p>The auditor estimates open units at your sourcing cost. Since March 2025 Amazon generally reimburses lost or damaged inventory at manufacturing cost, and customer-return claims can be based on the refund minus fees, so treat estimates as a guide.</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#why">Why audit FBA reimbursements</a></li>
+            <li><a href="#reports">Step 1: Download the right reports</a></li>
+            <li><a href="#warehouse">Step 2: Net warehouse lost and damaged units</a></li>
+            <li><a href="#returns">Step 3: Check customer returns</a></li>
+            <li><a href="#inbound">Step 4: Check inbound shortages</a></li>
+            <li><a href="#reversals">Step 5: Review reversals</a></li>
+            <li><a href="#deadlines">Step 6: Track claim deadlines</a></li>
+            <li><a href="#log">Step 7: Keep a claim log</a></li>
+            <li><a href="#example">Worked example</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Audit every FBA report in one place</h3>
+          <p>Load your Ledger, Returns and Reimbursements exports and see open units, estimated value and claim-by dates.</p>
+          <a class="btn btn-primary" href="/">Open the free tool &rarr;</a>
+          <a class="btn btn-pro" href="https://whop.com/checkout/ch_e1zl0FwAMfbG7y0/" target="_blank" rel="noopener">Get the Pro Pack ($29)</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open the Amazon FBA Reimbursement CSV Auditor">
+      <div>
+        <h2>Run your FBA reimbursement audit</h2>
+        <p>Drop in your Seller Central CSV or TSV exports, review the flagged discrepancies, and export an audit CSV to keep as your claim log. Everything runs in your browser.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="/">Open the free FBA Auditor &rarr;</a>
+        <a class="btn btn-pro" href="https://whop.com/checkout/ch_e1zl0FwAMfbG7y0/" target="_blank" rel="noopener">Get the Pro Pack ($29)</a>
+      </div>
+    </section>
+
+    <section class="related-section" aria-label="Related guides">
+      <h2>Keep reading</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/fba-customer-return-45-day-reimbursement-guide/">
+          <strong>FBA Customer Return Reimbursements: Understanding the 45-Day Waiting Period</strong>
+          <span>How to review refunded FBA orders whose units never came back, and how the 45-day waiting period and 120-day close fit together.</span>
+        </a>
+        <a class="related-card" href="/">
+          <strong>Open the free Amazon FBA Reimbursement CSV Auditor</strong>
+          <span>Load your Seller Central CSV exports, net missing units against reimbursements, and see claim-by dates for every open discrepancy.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">Amazon FBA Reimbursement CSV Auditor</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/amazon-fba-reimbursement-audit-checklist/">Reimbursement Audit Checklist</a>
+        <a href="/guides/fba-customer-return-45-day-reimbursement-guide/">Customer Return 45-Day Guide</a>
+        <a href="https://whop.com/checkout/ch_e1zl0FwAMfbG7y0/" target="_blank" rel="noopener">Pro Pack ($29) on Whop</a>
+      </div>
+      <p><strong>Privacy:</strong> Your Seller Central report files and audit results stay 100% in your browser and are never uploaded; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
+      <p><strong>Not affiliated:</strong> Mapline Ops is an independent tool and is not affiliated with, endorsed by, or sponsored by Amazon.com, Inc. Amazon, FBA (Fulfillment by Amazon), and Seller Central are trademarks of Amazon.com, Inc. or its affiliates. All trademarks belong to their owners.</p>
+      <p><strong>Informational only:</strong> This guide is for reviewing your own inventory records. It is not legal, tax, accounting, or Amazon policy advice, it does not file claims, and it does not guarantee any reimbursement. Amazon's reimbursement rules, amounts, and claim windows change, so verify every discrepancy in Seller Central, including the Inventory Defect and Reimbursement portal, before filing.</p>
+      <p>&copy; 2026 Mapline Ops</p>
+    </footer>
+  </main>
+</body>
+</html>

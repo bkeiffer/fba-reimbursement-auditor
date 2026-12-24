@@ -56,6 +56,7 @@ No dependencies and no build step. The whole app is one `index.html` of plain HT
 .
 ├── index.html      # The complete app (markup, styles, CSV parser, reconciliation engine, case templates, exports)
 ├── robots.txt
+├── guides/         # Guides hub and 2 SEO guides
 ├── sitemap.xml
 ├── docs/           # Screenshots used in this README
 ├── LICENSE
