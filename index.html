@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon FBA Reimbursement CSV Auditor: Lost, Damaged, Returns &amp; Inbound | Mapline Ops</title>
+  <meta name="description" content="Free, private, browser-only auditor for Amazon Seller Central Inventory Ledger, Customer Returns, Reimbursements, and inbound shipment CSVs. Finds warehouse lost and damaged units, customer returns not received, and inbound shortages without matching reimbursements. No SP-API access.">
+  <meta property="og:title" content="Amazon FBA Reimbursement CSV Auditor — Mapline Ops">
+  <meta property="og:description" content="Drop in your Seller Central report CSVs and see unreimbursed lost, damaged, returned, and inbound units in seconds. Your reports never leave your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://maplineops-fba-auditor.pages.dev/">
+  <link rel="canonical" href="https://maplineops-fba-auditor.pages.dev/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23047857'/%3E%3Cpath d='M5 6h14v12H5z' fill='none' stroke='white' stroke-width='1.7'/%3E%3Cpath d='M8 10h6M8 13h8M8 16h4' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='16.5' cy='15.5' r='2.2' fill='none' stroke='%23FBBF24' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+    :root {
+      --bg-canvas: #F6F5F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F0EB;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #526071;
+      --border: #E2E0D8;
+      --border-strong: #C9C6BA;
+      --emerald: #047857;
+      --emerald-hover: #065F46;
+      --emerald-tint: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --kraft: #8A5A2B;
+      --kraft-tint: #FBF3E6;
+      --kraft-border: #E8D3B0;
+      --amber-ink: #92400E;
+      --amber-tint: #FFFBEB;
+      --amber-border: #FDE68A;
+      --crimson-ink: #B91C1C;
+      --crimson-tint: #FEF2F2;
+      --crimson-border: #FECACA;
+      --blue-ink: #1E40AF;
+      --blue-tint: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 80% 34% at 50% -10%, rgba(4, 120, 87, 0.09), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono { font-family: var(--font-mono); }
+    label[for="file-input"]:has(+ #file-input:focus-visible) { outline: 3px solid #0B6E4F; outline-offset: 3px; }
+    .hint { font-size: 0.78rem; color: var(--ink-secondary); margin: 4px 0 0; }
+    .flags-more { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 0.84rem; color: var(--ink-secondary); }
+    .flags-more[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--emerald); color: #fff; padding: 12px 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius-sm); z-index: 1000; text-decoration: none; font-weight: 600; }
+    .skip-link:focus { left: 16px; top: 16px; outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #0B6E4F; outline-offset: 2px; border-radius: 4px; }
+
+    .topbar { background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; }
+    .brand-mark { width: 32px; height: 32px; flex: none; }
+    .brand-divider { color: var(--border-strong); }
+    .brand-product { color: var(--ink-secondary); font-weight: 600; }
+    .privacy-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--emerald-hover); background: var(--emerald-tint); border: 1px solid var(--emerald-border); padding: 6px 10px; border-radius: 999px; }
+
+    .page-shell { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; }
+
+    /* Hero styled like a fulfillment-center claim docket */
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: stretch; margin-bottom: 24px; }
+    .label-card { position: relative; background: var(--bg-surface); border: 1.5px solid var(--ink-primary); border-radius: 6px; padding: 22px 24px 20px; box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.08); }
+    .label-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: repeating-linear-gradient(90deg, var(--ink-primary) 0 2px, transparent 2px 5px, var(--ink-primary) 5px 8px, transparent 8px 10px, var(--ink-primary) 10px 11px, transparent 11px 15px); border-radius: 4px 4px 0 0; }
+    .eyebrow { margin: 8px 0 6px; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kraft); font-weight: 600; }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.35rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; font-weight: 800; }
+    .hero p { margin: 0; color: var(--ink-secondary); max-width: 62ch; }
+    .hero-points { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-points li { font-size: 0.8rem; font-weight: 600; border: 1px dashed var(--border-strong); border-radius: 999px; padding: 4px 10px; background: var(--bg-subtle); }
+
+    .docket { background: var(--ink-primary); color: #F8FAFC; border-radius: var(--radius-md); padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; position: relative; overflow: hidden; }
+    .docket h2 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; color: #A7F3D0; font-family: var(--font-mono); }
+    .docket-stamp { position: absolute; right: 14px; top: 12px; transform: rotate(-8deg); border: 2px solid rgba(251,191,36,.75); color: rgba(251,191,36,.9); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: .18em; padding: 2px 8px; border-radius: 4px; }
+    .ledger { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8rem; }
+    .ledger th, .ledger td { padding: 6px 6px; border-bottom: 1px dashed rgba(203,213,225,.28); text-align: left; color: #E2E8F0; font-weight: 500; background: transparent; position: static; text-transform: none; letter-spacing: 0; white-space: normal; }
+    .ledger th { color: #94A3B8; font-size: 0.7rem; text-transform: uppercase; letter-spacing: .06em; }
+    .ledger td.n, .ledger th.n { text-align: right; }
+    .ledger .neg { color: #FCA5A5; }
+    .ledger .pos { color: #6EE7B7; }
+    .ledger .owe { color: #FBBF24; font-weight: 700; }
+    .docket-formula { font-family: var(--font-mono); font-size: 0.8rem; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 8px 10px; }
+    .docket-formula strong { color: #FBBF24; }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 20px; }
+    .card h2 { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .card .sub { margin: 0 0 14px; color: var(--ink-secondary); font-size: 0.92rem; }
+    .step-no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink-primary); color: #fff; font-family: var(--font-mono); font-size: 0.8rem; margin-right: 8px; vertical-align: 2px; }
+
+    .intake { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
+    .dropzone { border: 2px dashed var(--border-strong); border-radius: var(--radius-md); padding: 20px 18px; text-align: center; background: var(--bg-subtle); transition: border-color .15s, background .15s; }
+    .dropzone.drag { border-color: var(--emerald); background: var(--emerald-tint); }
+    .dropzone p { margin: 6px 0 12px; color: var(--ink-secondary); font-size: 0.9rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid transparent; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; text-decoration: none; line-height: 1.2; }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-hover); }
+    .btn-secondary { background: #fff; color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-ghost { background: transparent; color: var(--emerald-hover); border-color: var(--emerald-border); }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    .file-meta { margin-top: 12px; font-size: 0.86rem; color: var(--ink-secondary); font-family: var(--font-mono); text-align: left; }
+    .file-meta ul { margin: 4px 0 0; padding-left: 18px; }
+    .report-slots { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+    .report-slots li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.86rem; background: #fff; }
+    .report-slots .slot-ic { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem; background: var(--bg-subtle); color: var(--ink-muted); border: 1px solid var(--border-strong); }
+    .report-slots li.loaded .slot-ic { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .slot-name { font-weight: 700; }
+    .slot-file { display: block; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-secondary); overflow-wrap: break-word; }
+    .slot-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-width: 0; }
+    .slot-actions select { max-width: 100%; min-width: 0; }
+    .slot-actions select { min-height: 36px; font-size: 0.8rem; padding: 4px 6px; width: auto; }
+    .slot-actions .icon-btn { min-height: 36px; }
+
+    .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label, .field .lbl { font-size: 0.8rem; font-weight: 700; color: var(--ink-secondary); }
+    .field .hint { font-size: 0.74rem; color: var(--ink-muted); }
+    input[type="number"], input[type="date"], input[type="text"], select, textarea {
+      font: inherit; font-size: 0.92rem; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--ink-primary); width: 100%;
+    }
+    input[type="number"], .num { font-family: var(--font-mono); }
+    input[aria-invalid="true"] { border-color: var(--crimson-ink); }
+    details.advanced { margin-top: 12px; border-top: 1px dashed var(--border-strong); padding-top: 10px; }
+    details.advanced summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; min-height: 32px; }
+    .checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .checks label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; cursor: pointer; }
+    .checks input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--emerald); flex: none; }
+    .rule-note { font-size: 0.8rem; color: var(--ink-secondary); background: var(--blue-tint); border: 1px solid var(--blue-border); border-radius: 8px; padding: 8px 10px; margin: 12px 0 0; }
+
+    .mapper { margin-bottom: 20px; }
+    .mapper details { border-top: 1px solid var(--border); padding: 8px 0; }
+    .mapper details summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mapper details summary .slot-file { display: inline; }
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 8px; }
+    .map-grid .field.req label::after { content: " *"; color: var(--crimson-ink); }
+    .status { margin: 10px 0 0; font-size: 0.88rem; }
+    .status.err { color: var(--crimson-ink); font-weight: 600; }
+    .status.ok { color: var(--emerald-hover); font-weight: 600; }
+
+    .results { display: none; }
+    .results.show { display: block; }
+    .kpis { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-card); }
+    .kpi .k { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+    .kpi .v { font-family: var(--font-mono); font-weight: 700; font-size: 1.45rem; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi .n { font-size: 0.78rem; color: var(--ink-secondary); }
+    .kpi.hero-kpi { background: var(--ink-primary); border-color: var(--ink-primary); color: #fff; position: relative; overflow: hidden; }
+    .kpi.hero-kpi .k, .kpi.hero-kpi .n { color: #CBD5E1; }
+    .kpi.hero-kpi .v { color: #FBBF24; font-size: 2rem; }
+    .kpi.hero-kpi::after { content: "ESTIMATE"; position: absolute; right: -26px; top: 14px; transform: rotate(32deg); font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; border: 1.5px solid rgba(251,191,36,.7); color: rgba(251,191,36,.85); padding: 1px 26px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; align-items: center; }
+    .chip { min-height: 38px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; padding: 6px 12px; font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; color: var(--ink-primary); }
+    .chip[aria-pressed="true"] { background: var(--ink-primary); color: #fff; border-color: var(--ink-primary); }
+    .search { max-width: 260px; margin-left: auto; }
+    .toggle-review { display: inline-flex; gap: 8px; align-items: center; font-size: 0.86rem; font-weight: 600; min-height: 38px; cursor: pointer; }
+    .toggle-review input { width: 20px; height: 20px; accent-color: var(--emerald); }
+
+    .table-wrap { overflow: auto; max-height: 680px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.86rem; }
+    caption { text-align: left; padding: 10px 12px; font-weight: 700; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    thead th { position: sticky; top: 0; background: var(--bg-subtle); z-index: 2; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); white-space: nowrap; }
+    td.num, th.num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+    tbody tr:hover { background: #FBFAF6; }
+    tbody tr.selected { background: var(--emerald-tint); }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; border: 1px solid; margin: 1px 3px 1px 0; }
+    .tag.lost { color: var(--crimson-ink); background: var(--crimson-tint); border-color: var(--crimson-border); }
+    .tag.dmg { color: var(--amber-ink); background: var(--amber-tint); border-color: var(--amber-border); }
+    .tag.ret { color: var(--blue-ink); background: var(--blue-tint); border-color: var(--blue-border); }
+    .tag.inb { color: #5B3A8E; background: #F5F3FF; border-color: #DDD6FE; }
+    .tag.rev { color: var(--kraft); background: var(--kraft-tint); border-color: var(--kraft-border); }
+    .tag.st { color: var(--ink-secondary); background: var(--bg-subtle); border-color: var(--border-strong); }
+    .tag.st.open { color: var(--emerald-hover); background: var(--emerald-tint); border-color: var(--emerald-border); }
+    .tag.st.urgent { color: var(--crimson-ink); background: var(--crimson-tint); border-color: var(--crimson-border); }
+    .why { color: var(--ink-secondary); font-size: 0.8rem; min-width: 0; }
+    .sku { font-family: var(--font-mono); font-weight: 600; font-size: 0.82rem; overflow-wrap: anywhere; }
+    .sku-sub { display: block; font-family: var(--font-sans); font-weight: 400; font-size: 0.76rem; color: var(--ink-secondary); }
+    .dl { font-family: var(--font-mono); font-size: 0.78rem; white-space: nowrap; }
+    .dl-days { display: block; font-size: 0.74rem; color: var(--ink-secondary); white-space: nowrap; }
+    .dl-days.urgent { color: var(--crimson-ink); font-weight: 700; }
+    .dl-days.past { color: var(--ink-muted); }
+    .row-btn { font: inherit; font-size: 0.78rem; font-weight: 700; min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--emerald-border); background: #fff; color: var(--emerald-hover); cursor: pointer; white-space: nowrap; }
+    .row-btn:hover { background: var(--emerald-tint); }
+    #disc-table { table-layout: fixed; min-width: 1060px; }
+    #disc-table th:nth-child(1) { width: 18%; }
+    .sku-sub { overflow-wrap: anywhere; }
+    #disc-table .sku-sub .nobr, .fc-meta .nobr { white-space: nowrap; }
+    thead th { white-space: normal; }
+    #disc-table th:nth-child(2) { width: 15%; }
+    #disc-table th:nth-child(3) { width: 7%; }
+    #disc-table th:nth-child(4) { width: 11%; }
+    #disc-table th:nth-child(5) { width: 25%; }
+    #disc-table th:nth-child(6) { width: 8%; }
+    #disc-table th:nth-child(7) { width: 9%; }
+    #disc-table th:nth-child(8) { width: 8%; }
+    .flag-cards { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    .flag-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; padding: 12px 14px; }
+    .flag-card.selected { border-color: var(--emerald); box-shadow: 0 0 0 2px var(--emerald-border); }
+    .flag-card .fc-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .flag-card .fc-amt { font-family: var(--font-mono); font-weight: 700; }
+    .flag-card .fc-meta { font-size: 0.8rem; color: var(--ink-secondary); margin: 2px 0 6px; }
+    .flag-card .fc-why { font-size: 0.84rem; color: var(--ink-secondary); margin: 6px 0; }
+    .flag-card .fc-bottom { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.82rem; border-top: 1px dashed var(--border); padding-top: 6px; }
+    @media (max-width: 760px) {
+      .table-wrap { display: none; }
+      .flag-cards { display: grid; }
+    }
+
+    .export-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+    textarea#case-text { min-height: 340px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.45; resize: vertical; }
+    .case-controls { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+    .notes { font-size: 0.82rem; color: var(--ink-secondary); margin: 10px 0 0; padding-left: 18px; }
+    #results, #mapper { scroll-margin-top: 84px; }
+    td.dt { white-space: nowrap; }
+
+    .how { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .how .card { padding: 16px; }
+    .how h3 { margin: 0 0 6px; font-size: 0.98rem; }
+    .how p { margin: 0; font-size: 0.86rem; color: var(--ink-secondary); }
+    .how code { font-size: 0.8rem; background: var(--bg-subtle); padding: 0 4px; border-radius: 4px; }
+
+    .pro-section { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; background: var(--kraft-tint); border: 1.5px solid var(--kraft-border); border-radius: var(--radius-lg); padding: 26px; }
+    .pro-kicker { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kraft); font-weight: 700; }
+    .pro-section h2 { margin: 6px 0 8px; font-size: 1.4rem; letter-spacing: -0.01em; }
+    .pro-section p { margin: 0 0 10px; color: var(--ink-secondary); }
+    .pro-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+    .pro-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+    .pro-list svg { flex: none; margin-top: 4px; color: var(--emerald); }
+    .pro-cta-panel { background: #fff; border: 1px solid var(--kraft-border); border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 12px; justify-content: center; text-align: center; }
+    .pro-price { font-family: var(--font-mono); font-size: 2.2rem; font-weight: 700; }
+    .pro-price span { display: block; font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600; color: var(--ink-secondary); }
+    .pro-email-fallback { font-size: 0.8rem; color: var(--ink-secondary); display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .icon-btn { font: inherit; font-size: 0.78rem; font-weight: 700; min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; }
+
+    .site-footer { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 18px; font-size: 0.82rem; color: var(--ink-secondary); }
+    .site-footer p { margin: 0 0 8px; }
+    .site-footer a { color: var(--emerald-hover); }
+
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: var(--ink-primary); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 500; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .hero, .intake, .export-grid, .pro-section { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi.hero-kpi { grid-column: 1 / -1; }
+      .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .page-shell { padding: 18px 14px 40px; }
+      .topbar-inner { padding: 10px 14px; }
+      .brand-product { font-size: 0.8rem; }
+      .settings, .case-controls { grid-template-columns: 1fr; }
+      .how { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .search { margin-left: 0; max-width: none; width: 100%; }
+      .label-card { padding: 18px 16px 16px; }
+      .card { padding: 16px; }
+      .pro-section { padding: 18px; }
+      .docket-stamp { position: static; transform: none; align-self: flex-start; }
+      .report-slots li { grid-template-columns: 26px minmax(0, 1fr); }
+      .slot-actions { grid-column: 2; }
+    }
+    @media (max-width: 360px) { .kpis { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media print { .topbar, .intake, .mapper, .filters, .pro-section, .btn, .skip-link, .row-btn { display: none !important; } .table-wrap { max-height: none; overflow: visible; display: block; } .flag-cards { display: none; } }
+  </style><body>
+  <a href="#main" class="skip-link">Skip to the reimbursement auditor</a>
+  <nav class="topbar" aria-label="Site">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#047857"/><path d="M5 6h14v12H5z" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M8 10h6M8 13h8M8 16h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/></svg>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">FBA Reimbursement Auditor</span>
+      </div>
+      <div class="privacy-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Seller reports stay in your browser &middot; No SP-API &middot; No login</span>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="page-shell">
+    <header class="hero">
+      <div class="label-card">
+        <p class="eyebrow">Claim docket &middot; Lost, damaged, returns &amp; inbound</p>
+        <h1>Find the FBA units Amazon lost, damaged, or never got back, and never paid you for.</h1>
+        <p>Drop in your Seller Central Inventory Ledger (or Inventory Adjustments), Customer Returns, and Reimbursements exports, plus an inbound shipment report if you have one. This auditor matches missing units against reimbursements, waits out the customer-return window, checks inbound receiving shortages, counts down each claim deadline, and writes a Seller Central case you can paste. No SP-API connection and no 25% commission.</p>
+        <ul class="hero-points" aria-label="Highlights">
+          <li>Auto-detects 5 report types</li>
+          <li>Flexible column mapper</li>
+          <li>60-day warehouse claim clock</li>
+          <li>Case template + audit CSV</li>
+        </ul>
+      </div>
+      <aside class="docket" aria-labelledby="docket-h">
+        <h2 id="docket-h">How a unit becomes a claim</h2>
+        <span class="docket-stamp" aria-hidden="true">RECONCILE</span>
+        <table class="ledger">
+          <caption class="sr-only">Example reconciliation of lost, found, and reimbursed units</caption>
+          <thead><tr><th scope="col">Ledger event</th><th scope="col" class="n">Units</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono">M</span> Inventory misplaced</td><td class="n neg">&minus;6</td></tr>
+            <tr><td><span class="mono">F</span> Inventory found</td><td class="n pos">+2</td></tr>
+            <tr><td>Reimbursed (Lost_Warehouse)</td><td class="n pos">1</td></tr>
+            <tr><td>Still unaccounted</td><td class="n owe">3 &times; cost</td></tr>
+          </tbody>
+        </table>
+        <div class="docket-formula">Open units = lost or damaged &minus; found &minus; reimbursed (net of reversals). Value = open units &times; your <strong>sourcing cost</strong>.</div>
+      </aside>
+    </header>
+
+    <section class="intake" aria-label="Load Seller Central reports and set audit rules">
+      <div class="card">
+        <h2><span class="step-no" aria-hidden="true">1</span>Load your Seller Central reports</h2>
+        <p class="sub">Add one or more CSV or TSV exports. Each file's report type is detected from its header row, and you can change it. Excel files: use <em>Save As &rarr; CSV</em> first.</p>
+        <div class="dropzone" id="dropzone">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="14 3 14 9 20 9"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
+          <p>Drag report files here, or choose files. Nothing is uploaded anywhere.</p>
+          <div class="btn-row">
+            <label class="btn btn-primary" for="file-input">Choose report files</label>
+            <input class="sr-only" type="file" id="file-input" multiple accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+            <button type="button" class="btn btn-secondary" id="btn-sample">Try the sample seller data</button>
+            <button type="button" class="btn btn-ghost" id="btn-download-sample">Download sample CSVs</button>
+            <button type="button" class="btn btn-ghost" id="btn-clear" hidden>Clear all reports</button>
+          </div>
+          <div class="file-meta" id="file-meta" aria-live="polite">No reports loaded yet.</div>
+        </div>
+        <ul class="report-slots" id="report-slots" aria-label="Loaded reports"></ul>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-no" aria-hidden="true">2</span>Audit rules</h2>
+        <p class="sub">Defaults follow the claim windows commonly published for US Seller Central. Amazon changes these, so confirm the current window in Seller Central before filing.</p>
+        <div class="settings">
+          <div class="field">
+            <label for="audit-date">Audit date</label>
+            <input type="date" id="audit-date">
+            <span class="hint">Claim countdowns are measured from this date.</span>
+          </div>
+          <div class="field">
+            <label for="default-cost">Fallback unit cost ($)</label>
+            <input type="number" id="default-cost" min="0" step="0.01" placeholder="e.g. 8.00">
+            <span class="hint">Used when a SKU has no cost in your files and no past reimbursement.</span>
+          </div>
+        </div>
+        <details class="advanced">
+          <summary>Claim windows and matching options</summary>
+          <div class="settings" style="margin-top:10px">
+            <div class="field">
+              <label for="wh-window">Warehouse lost/damaged window (days)</label>
+              <input type="number" id="wh-window" min="1" max="730" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="ret-wait">Customer return wait (days after refund)</label>
+              <input type="number" id="ret-wait" min="0" max="365" step="1" value="45">
+            </div>
+            <div class="field">
+              <label for="ret-window">Customer return claim closes (days)</label>
+              <input type="number" id="ret-window" min="1" max="730" step="1" value="120">
+            </div>
+            <div class="field">
+              <label for="inb-window">Inbound shortage window (days after delivery)</label>
+              <input type="number" id="inb-window" min="1" max="1095" step="1" value="270">
+            </div>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="opt-ledger-unrec" checked> <span>Use the ledger's "Unreconciled Quantity" column when present (units Amazon has not yet matched to a found unit or reimbursement)</span></label>
+            <label><input type="checkbox" id="opt-show-review"> <span>Show review-only rows (waiting period, window closed, already reimbursed) in the table</span></label>
+          </div>
+          <p class="rule-note">Some guides describe customer returns as claimable from day 60, and older policy text used 45 days. The default flags returns refunded more than 45 days ago; raise the wait to 60 if you want to avoid early claims.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="card mapper" id="mapper" aria-labelledby="map-h" hidden>
+      <h2 id="map-h"><span class="step-no" aria-hidden="true">3</span>Confirm column mapping</h2>
+      <p class="sub">Columns were matched automatically from each header row. Change any dropdown that looks wrong; the audit reruns instantly.</p>
+      <div id="map-reports"></div>
+      <p class="status" id="map-status" role="status"></p>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="results-h">
+      <h2 id="results-h" class="sr-only">Audit results</h2>
+      <div class="kpis" role="group" aria-label="Audit summary">
+        <div class="kpi hero-kpi"><div class="k">Estimated recoverable value</div><div class="v" id="kpi-recover">$0.00</div><div class="n" id="kpi-recover-note">Open units &times; sourcing cost, within claim windows</div></div>
+        <div class="kpi"><div class="k">Warehouse lost &amp; damaged</div><div class="v" id="kpi-wh">0</div><div class="n" id="kpi-wh-amt">$0.00</div></div>
+        <div class="kpi"><div class="k">Customer returns not received</div><div class="v" id="kpi-ret">0</div><div class="n" id="kpi-ret-amt">$0.00</div></div>
+        <div class="kpi"><div class="k">Inbound shortages</div><div class="v" id="kpi-inb">0</div><div class="n" id="kpi-inb-amt">$0.00</div></div>
+        <div class="kpi"><div class="k">Reversals / clawbacks</div><div class="v" id="kpi-rev">0</div><div class="n" id="kpi-rev-amt">$0.00</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Discrepancies to review</h2>
+        <p class="sub" id="results-sub">Every row is a prompt to check Seller Central, not a verdict. Amazon reimburses many losses automatically, so check the Inventory Defect and Reimbursement portal before filing.</p>
+        <div class="filters" role="group" aria-label="Filter discrepancies">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All open</button>
+          <button type="button" class="chip" data-filter="wh" aria-pressed="false">Warehouse lost &amp; damaged</button>
+          <button type="button" class="chip" data-filter="ret" aria-pressed="false">Customer returns</button>
+          <button type="button" class="chip" data-filter="inb" aria-pressed="false">Inbound shortages</button>
+          <button type="button" class="chip" data-filter="rev" aria-pressed="false">Reversals</button>
+          <button type="button" class="chip" data-filter="urgent" aria-pressed="false">Closes &le; 14 days</button>
+          <label class="toggle-review"><input type="checkbox" id="opt-show-review-2"> Show review-only</label>
+          <label class="sr-only" for="search">Search SKU, FNSKU, order, or shipment</label>
+          <input class="search" type="text" id="search" placeholder="Search SKU, order, shipment">
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Discrepancies table, scrollable">
+          <table id="disc-table">
+            <caption class="sr-only">Discrepancies with open units, estimated value, and claim deadlines</caption>
+            <thead><tr>
+              <th scope="col">SKU</th><th scope="col">Discrepancy</th><th scope="col" class="num">Open<br>units</th>
+              <th scope="col">Event date</th><th scope="col">Why it was flagged</th>
+              <th scope="col" class="num">Est. value</th><th scope="col">Claim by</th><th scope="col">Case</th>
+            </tr></thead>
+            <tbody id="disc-body"></tbody>
+          </table>
+        </div>
+        <ul class="flag-cards" id="flag-cards" aria-label="Discrepancies"></ul>
+        <p class="status" id="disc-empty" hidden>No discrepancies match this filter.</p>
+        <div class="flags-more" id="flags-more" hidden><button type="button" class="btn btn-secondary" id="btn-show-more">Show more</button> <span id="flags-more-note" role="status"></span></div>
+      </div>
+
+      <div class="export-grid">
+        <div class="card">
+          <h2><label for="case-text">Seller Central case template</label></h2>
+          <p class="sub">Pick a discrepancy and the template fills in the SKU, FNSKU, reference or order ID, units, and dates. Edit freely, then paste it into a Seller Central case.</p>
+          <div class="case-controls">
+            <div class="field">
+              <label for="case-select">Discrepancy</label>
+              <select id="case-select"></select>
+            </div>
+            <div class="field">
+              <label for="case-seller">Your store name (optional)</label>
+              <input type="text" id="case-seller" placeholder="e.g. Northline Goods" autocomplete="organization">
+            </div>
+          </div>
+          <textarea id="case-text" readonly spellcheck="false"></textarea>
+          <div class="btn-row" style="justify-content:flex-start; margin-top:10px">
+            <button type="button" class="btn btn-primary" id="btn-copy-case">Copy case text</button>
+            <button type="button" class="btn btn-secondary" id="btn-download-case">Download case .txt</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Export audit files</h2>
+          <p class="sub">One row per discrepancy with the math, status, and claim deadline. Open in Excel or Google Sheets and keep it as your claim log.</p>
+          <div class="btn-row" style="justify-content:flex-start">
+            <button type="button" class="btn btn-primary" id="btn-export-csv">Download audit CSV</button>
+            <button type="button" class="btn btn-secondary" id="btn-export-all">Download all rows incl. review-only</button>
+            <button type="button" class="btn btn-ghost" id="btn-print">Print report</button>
+          </div>
+          <ul class="notes">
+            <li>Values are estimates at sourcing cost. Since March 2025 Amazon generally reimburses lost or damaged inventory at manufacturing cost; customer-return claims can be based on the refund minus fees.</li>
+            <li>Claim windows change. Defaults: warehouse lost/damaged 60 days, customer returns flagged after 45 days and closed at 120, inbound shortages 270 days (about 9 months) after delivery.</li>
+            <li>Exported text that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> is prefixed with an apostrophe so spreadsheets treat it as text.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" aria-label="What the auditor checks">
+      <div class="card"><h3>Warehouse lost &amp; damaged</h3><p>Ledger adjustment rows with reason <code>M</code> or <code>5</code> (misplaced) or <code>6</code>, <code>7</code>, <code>E</code>, <code>H</code>, <code>K</code>, <code>U</code> (damaged at Amazon) are netted against found units (<code>F</code>) and warehouse reimbursements, then checked against the 60-day window.</p></div>
+      <div class="card"><h3>Customer returns not received</h3><p>Returns refunded more than 45 days ago where the unit never came back into inventory and no customer-return reimbursement was issued for that order.</p></div>
+      <div class="card"><h3>Inbound shortages</h3><p>Inbound shipments where units received are fewer than units shipped or expected, minus any inbound reimbursements Amazon already paid for that shipment and SKU.</p></div>
+      <div class="card"><h3>Reversals &amp; deadlines</h3><p>Reimbursement reversals are listed so you can see clawbacks, and every open row shows its claim-by date with a countdown from your audit date.</p></div>
+    </section>
+
+    <section class="pro-section" aria-labelledby="pro-heading">
+      <div>
+        <div class="pro-kicker">Pro Pack &middot; one-time download</div>
+        <h2 id="pro-heading">FBA Reimbursement Recovery Pro Pack</h2>
+        <p>For sellers and bookkeepers who reconcile FBA every month and want the claim paperwork, tracker, and batch matching in one place.</p>
+        <ul class="pro-list" id="pro-list"></ul>
+      </div>
+      <div class="pro-cta-panel">
+        <div class="pro-price">$29 <span>one-time &bull; instant .zip download</span></div>
+        <a class="btn btn-primary" id="btn-pro-checkout" href="https://whop.com/checkout/ch_e1zl0FwAMfbG7y0/" target="_blank" rel="noopener">Get the Pro Pack ($29)</a>
+        <div class="pro-email-fallback">
+          <span>Questions? maplineops@gmail.com</span>
+          <button type="button" class="icon-btn" id="btn-copy-email">Copy Email</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Privacy:</strong> Your Seller Central report files and audit results stay 100% in your browser and are never uploaded; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
+      <p><strong>Not affiliated:</strong> Mapline Ops is an independent tool and is not affiliated with, endorsed by, or sponsored by Amazon.com, Inc. Amazon, FBA (Fulfillment by Amazon), and Seller Central are trademarks of Amazon.com, Inc. or its affiliates. All trademarks belong to their owners.</p>
+      <p><strong>Informational tool only:</strong> Results are estimates to help you review inventory records. This is not legal, tax, accounting, or Amazon policy advice, it does not file claims, and it does not guarantee any reimbursement. Amazon's reimbursement rules, amounts, and claim windows change, so verify every discrepancy in Seller Central, including the Inventory Defect and Reimbursement portal, before filing.</p>
+      <p>&copy; 2026 Mapline Ops &middot; <a href="https://maplineops.pages.dev/">All Mapline Ops tools</a></p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+  (function () {
+    "use strict";
+
+    // ---------- sample seller data (fictional) ----------
+    var SAMPLE = {};
+    SAMPLE.ledger = { name: "sample_inventory_ledger_detail.csv", text: [
+      '"Date","FNSKU","ASIN","MSKU","Title","Event Type","Reference ID","Quantity","Fulfillment Center","Disposition","Reason","Country","Reconciled Quantity","Unreconciled Quantity","Date and Time"',
+      '"11/02/2026","X004NLB32A","B0NLG0BTL1","NL-BTL-32","Northline 32oz Insulated Bottle, Slate","Receipts","FBA18NLB001","240","PHX7","SELLABLE","","US","0","0","11/02/2026 08:14:00"',
+      '"11/04/2026","X004NLYMG2","B0NLG0YGA2","NL-YOGA-MAT","Northline Grip Yoga Mat 6mm, Forest","Receipts","FBA18NLB001","120","PHX7","SELLABLE","","US","0","0","11/04/2026 10:02:00"',
+      '"11/06/2026","X004NLB32A","B0NLG0BTL1","NL-BTL-32","Northline 32oz Insulated Bottle, Slate","Shipments","","-3","PHX7","SELLABLE","","US","0","0","11/06/2026 19:41:00"',
+      '"11/18/2026","X004NLB32A","B0NLG0BTL1","NL-BTL-32","Northline 32oz Insulated Bottle, Slate","Adjustments","200614882017","-6","PHX7","SELLABLE","M","US","2","4","11/18/2026 03:12:00"',
+      '"11/18/2026","X004NLB32A","B0NLG0BTL1","NL-BTL-32","Northline 32oz Insulated Bottle, Slate","Adjustments","200614882018","2","ONT8","SELLABLE","F","US","0","0","11/18/2026 03:12:00"',
+      '"11/21/2026","X004NLLID4","B0NLG0LID4","NL-LID-SET","Northline Replacement Lid Set (2-pack)","CustomerReturns","114-2087311-6645012","1","PHX7","SELLABLE","","US","0","0","11/21/2026 12:30:00"',
+      '"11/26/2026","X004NLBND3","B0NLG0BND3","NL-BANDS-5","Northline Resistance Bands, Set of 5","Adjustments","200617440921","-2","DFW6","WAREHOUSE_DAMAGED","E","US","0","2","11/26/2026 02:05:00"',
+      '"11/26/2026","X004NLBND3","B0NLG0BND3","NL-BANDS-5","Northline Resistance Bands, Set of 5","Adjustments","200617440922","2","DFW6","WAREHOUSE_DAMAGED","P","US","0","0","11/26/2026 02:05:00"',
+      '"12/02/2026","X004NLYMG2","B0NLG0YGA2","NL-YOGA-MAT","Northline Grip Yoga Mat 6mm, Forest","Adjustments","200619003315","-3","ONT8","SELLABLE","5","US","0","3","12/02/2026 04:44:00"',
+      '"12/05/2026","X004NLKTL7","B0NLG0KTL7","NL-KETTLE-12","Northline Cast Kettlebell 12kg","Receipts","FBA18NLB004","60","LAX9","SELLABLE","","US","0","0","12/05/2026 07:55:00"',
+      '"12/08/2026","X004NLTWL9","B0NLG0TWL9","NL-TOWEL-2","Northline Quick-Dry Towel, 2-Pack","Adjustments","200620118842","-1","PHX7","SELLABLE","M","US","1","0","12/08/2026 01:19:00"',
+      '"12/08/2026","X004NLTWL9","B0NLG0TWL9","NL-TOWEL-2","Northline Quick-Dry Towel, 2-Pack","Adjustments","200620118843","1","PHX7","SELLABLE","N","US","0","0","12/08/2026 01:19:00"',
+      '"12/10/2026","X004NLKTL7","B0NLG0KTL7","NL-KETTLE-12","Northline Cast Kettlebell 12kg","Adjustments","200621552090","-2","LAX9","WAREHOUSE_DAMAGED","6","US","1","1","12/10/2026 05:27:00"',
+      '"12/10/2026","X004NLKTL7","B0NLG0KTL7","NL-KETTLE-12","Northline Cast Kettlebell 12kg","Adjustments","200621552091","2","LAX9","WAREHOUSE_DAMAGED","P","US","0","0","12/10/2026 05:27:00"',
+      '"12/12/2026","X004NLSHK5","B0NLG0SHK5","NL-SHAKER-24","Northline Shaker Bottle 24oz, Clear","Shipments","","-2","PHX7","SELLABLE","","US","0","0","12/12/2026 21:10:00"',
+      '"12/15/2026","X004NLSTR8","B0NLG0STR8","NL-STRAP-YG","Northline Yoga Strap 8ft, Charcoal","Adjustments","200623770164","-1","ONT8","WAREHOUSE_DAMAGED","K","US","0","1","12/15/2026 03:33:00"',
+      '"12/15/2026","X004NLSTR8","B0NLG0STR8","NL-STRAP-YG","Northline Yoga Strap 8ft, Charcoal","Adjustments","200623770165","1","ONT8","WAREHOUSE_DAMAGED","P","US","0","0","12/15/2026 03:33:00"',
+      '"09/20/2026","X004NLLID4","B0NLG0LID4","NL-LID-SET","Northline Replacement Lid Set (2-pack)","Adjustments","200590114477","-5","DFW6","SELLABLE","M","US","1","4","09/20/2026 02:48:00"',
+      '"09/24/2026","X004NLLID4","B0NLG0LID4","NL-LID-SET","Northline Replacement Lid Set (2-pack)","Adjustments","200591330508","1","DFW6","SELLABLE","F","US","0","0","09/24/2026 02:48:00"',
+      '"10/11/2026","X004NLB32A","B0NLG0BTL1","NL-BTL-32","Northline 32oz Insulated Bottle, Slate","Adjustments","=HYPERLINK(""http://example.invalid"",""click"")","0","PHX7","SELLABLE","Q","US","0","0","10/11/2026 02:00:00"',
+      '"12/18/2026","X004NLTWL9","B0NLG0TWL9","NL-TOWEL-2","<img src=x onerror=alert(1)> Quick-Dry Towel","Shipments","","-1","PHX7","SELLABLE","","US","0","0","12/18/2026 18:22:00"'
+    ].join("\n") + "\n" };
+    SAMPLE.returns = { name: "sample_fba_customer_returns.csv", text: [
+      "return-date,order-id,sku,asin,fnsku,product-name,quantity,fulfillment-center-id,detailed-disposition,reason,status,license-plate-number,customer-comments",
+      "2026-10-20T09:12:00+00:00,114-7720451-3309861,NL-YOGA-MAT,B0NLG0YGA2,X004NLYMG2,Northline Grip Yoga Mat 6mm Forest,1,,,-,Reimbursed,,",
+      "2026-10-30T14:40:00+00:00,112-4093228-1175406,NL-LID-SET,B0NLG0LID4,X004NLLID4,Northline Replacement Lid Set (2-pack),2,,,-,Reimbursed,,",
+      "2026-11-21T11:03:00+00:00,114-2087311-6645012,NL-LID-SET,B0NLG0LID4,X004NLLID4,Northline Replacement Lid Set (2-pack),1,PHX7,SELLABLE,UNWANTED_ITEM,Unit returned to inventory,LPNNE4412098,",
+      "2026-11-28T16:25:00+00:00,113-6650129-8842017,NL-BANDS-5,B0NLG0BND3,X004NLBND3,Northline Resistance Bands Set of 5,1,DFW6,CUSTOMER_DAMAGED,NOT_AS_DESCRIBED,Unit returned to inventory,LPNNE4433881,used once",
+      "2026-12-10T08:51:00+00:00,114-9920147-5520138,NL-SHAKER-24,B0NLG0SHK5,X004NLSHK5,Northline Shaker Bottle 24oz Clear,1,,,-,Reimbursed,,",
+      "2026-12-15T19:07:00+00:00,112-1188340-2097455,NL-STRAP-YG,B0NLG0STR8,X004NLSTR8,Northline Yoga Strap 8ft Charcoal,1,ONT8,SELLABLE,UNWANTED_ITEM,Unit returned to inventory,LPNNE4490122,",
+      "2026-07-01T10:00:00+00:00,113-5519022-7734016,NL-BTL-32,B0NLG0BTL1,X004NLB32A,Northline 32oz Insulated Bottle Slate,2,,,-,Reimbursed,,",
+      "2026-10-05T13:36:00+00:00,114-3301884-6620195,NL-SHAKER-24,B0NLG0SHK5,X004NLSHK5,Northline Shaker Bottle 24oz Clear,1,,,-,Reimbursed,,"
+    ].join("\n") + "\n" };
+    SAMPLE.reimb = { name: "sample_reimbursements.csv", text: [
+      "approval-date,reimbursement-id,case-id,amazon-order-id,reason,sku,fnsku,asin,product-name,condition,currency-unit,amount-per-unit,amount-total,quantity-reimbursed-cash,quantity-reimbursed-inventory,quantity-reimbursed-total,original-reimbursement-id,original-reimbursement-type",
+      "2026-09-29T00:00:00+00:00,18904412033,,114-3301884-6620195,CustomerReturn,NL-SHAKER-24,X004NLSHK5,B0NLG0SHK5,Northline Shaker Bottle 24oz Clear,NewItem,USD,2.95,2.95,1,0,1,,",
+      "2026-10-02T00:00:00+00:00,18908820114,,114-3301884-6620195,Reimbursement_Reversal,NL-SHAKER-24,X004NLSHK5,B0NLG0SHK5,Northline Shaker Bottle 24oz Clear,NewItem,USD,2.95,-2.95,-1,0,-1,18904412033,CustomerReturn",
+      "2026-10-14T00:00:00+00:00,18921104662,,112-7740219-3305518,Lost_Warehouse,NL-TOWEL-2,X004NLTWL9,B0NLG0TWL9,Northline Quick-Dry Towel 2-Pack,NewItem,USD,6.75,6.75,1,0,1,,",
+      "2026-10-22T00:00:00+00:00,18930047781,,113-2091447-8850126,Lost_Warehouse,NL-BTL-32,X004NLB32A,B0NLG0BTL1,Northline 32oz Insulated Bottle Slate,NewItem,USD,8.40,16.80,2,0,2,,",
+      "2026-11-12T00:00:00+00:00,18945512009,,114-6620381-1102947,Damaged_Warehouse,NL-BANDS-5,X004NLBND3,B0NLG0BND3,Northline Resistance Bands Set of 5,NewItem,USD,4.60,4.60,1,0,1,,",
+      "2026-11-20T00:00:00+00:00,18952208317,,114-6620381-1102947,CustomerReturn,NL-STRAP-YG,X004NLSTR8,B0NLG0STR8,Northline Yoga Strap 8ft Charcoal,NewItem,USD,1.80,1.80,1,0,1,,",
+      "2026-12-04T00:00:00+00:00,18970031445,,113-8820146-2295017,Lost_Inbound,NL-LID-SET,X004NLLID4,B0NLG0LID4,Northline Replacement Lid Set (2-pack),NewItem,USD,3.10,6.20,2,0,2,,",
+      "2026-12-14T00:00:00+00:00,18984420176,,112-4002917-6618230,Damaged_Warehouse,NL-KETTLE-12,X004NLKTL7,B0NLG0KTL7,Northline Cast Kettlebell 12kg,NewItem,USD,18.90,18.90,1,0,1,,",
+      "2026-12-18T00:00:00+00:00,18991107732,,113-2091447-8850126,Reimbursement_Reversal,NL-BTL-32,X004NLB32A,B0NLG0BTL1,Northline 32oz Insulated Bottle Slate,NewItem,USD,8.40,-8.40,-1,0,-1,18930047781,Lost_Warehouse"
+    ].join("\n") + "\n" };
+    SAMPLE.inbound = { name: "sample_inbound_shipments.csv", text: [
+      "Shipment ID,Shipment name,SKU,FNSKU,Product name,Shipped,Received,Delivery date,Status",
+      "FBA18NLB001,Northline Nov restock PHX7,NL-BTL-32,X004NLB32A,Northline 32oz Insulated Bottle Slate,240,240,2026-11-02,CLOSED",
+      "FBA18NLB001,Northline Nov restock PHX7,NL-YOGA-MAT,X004NLYMG2,Northline Grip Yoga Mat 6mm Forest,120,120,2026-11-04,CLOSED",
+      "FBA18NLB002,Northline Nov lids DFW6,NL-LID-SET,X004NLLID4,Northline Replacement Lid Set (2-pack),50,45,2026-11-08,CLOSED",
+      "FBA18NLB003,Northline towels PHX7,NL-TOWEL-2,X004NLTWL9,Northline Quick-Dry Towel 2-Pack,80,78,2026-11-15,CLOSED",
+      "FBA18NLB004,Northline Dec kettlebells LAX9,NL-KETTLE-12,X004NLKTL7,Northline Cast Kettlebell 12kg,60,58,2026-12-05,RECEIVING",
+      "FBA18NLB005,Northline Dec shakers PHX7,NL-SHAKER-24,X004NLSHK5,Northline Shaker Bottle 24oz Clear,100,97,2026-12-10,CLOSED",
+      "FBA18OLA77,Northline spring towels PHX7,NL-TOWEL-2,X004NLTWL9,Northline Quick-Dry Towel 2-Pack,10,6,2026-02-01,CLOSED",
+      "FBA18NLB006,Northline Dec bands DFW6,NL-BANDS-5,X004NLBND3,Northline Resistance Bands Set of 5,40,40,2026-12-12,CLOSED"
+    ].join("\n") + "\n" };
+    SAMPLE.costs = { name: "sample_sku_sourcing_costs.csv", text: [
+      "SKU,Unit Cost",
+      "NL-BTL-32,8.40",
+      "NL-LID-SET,3.10",
+      "NL-YOGA-MAT,11.25",
+      "NL-BANDS-5,4.60",
+      "NL-KETTLE-12,18.90",
+      "NL-TOWEL-2,6.75",
+      "NL-SHAKER-24,2.95",
+      "NL-STRAP-YG,1.80"
+    ].join("\n") + "\n" };
+
+    // ---------- report definitions ----------
+    var TYPES = {
+      ledger: { label: "Inventory Ledger / Adjustments", fields: [
+        { key: "date", label: "Date", syn: ["date", "adjusted date", "snapshot date", "date and time"] },
+        { key: "sku", label: "SKU / MSKU", syn: ["msku", "sku", "seller sku", "merchant sku"] },
+        { key: "fnsku", label: "FNSKU", syn: ["fnsku"] },
+        { key: "asin", label: "ASIN", syn: ["asin"] },
+        { key: "title", label: "Title", syn: ["title", "product name", "product-name"] },
+        { key: "event", label: "Event Type", syn: ["event type"] },
+        { key: "ref", label: "Reference ID / Transaction ID", syn: ["reference id", "transaction item id", "transaction-item-id"] },
+        { key: "qty", label: "Quantity", syn: ["quantity"] },
+        { key: "fc", label: "Fulfillment Center", syn: ["fulfillment center", "fulfillment center id", "fulfillment-center-id"] },
+        { key: "disp", label: "Disposition", syn: ["disposition"] },
+        { key: "reason", label: "Reason", syn: ["reason"] },
+        { key: "reconciled", label: "Reconciled Quantity", syn: ["reconciled quantity", "reconciled"] },
+        { key: "unreconciled", label: "Unreconciled Quantity", syn: ["unreconciled quantity", "unreconciled"] }
+      ] },
+      returns: { label: "Customer Returns", fields: [
+        { key: "date", label: "Return / Refund Date", syn: ["return date", "return-date", "refund date", "date"] },
+        { key: "order", label: "Order ID", syn: ["order id", "order-id", "amazon order id", "amazon-order-id"] },
+        { key: "sku", label: "SKU", syn: ["sku", "merchant sku", "msku"] },
+        { key: "fnsku", label: "FNSKU", syn: ["fnsku"] },
+        { key: "asin", label: "ASIN", syn: ["asin"] },
+        { key: "title", label: "Product Name", syn: ["product name", "product-name", "title"] },
+        { key: "qty", label: "Quantity", syn: ["quantity"] },
+        { key: "fc", label: "Fulfillment Center", syn: ["fulfillment center id", "fulfillment-center-id", "fulfillment center"] },
+        { key: "disp", label: "Detailed Disposition", syn: ["detailed disposition", "detailed-disposition"] },
+        { key: "reason", label: "Reason", syn: ["reason"] },
+        { key: "status", label: "Status", syn: ["status"] },
+        { key: "refund", label: "Refund Amount (optional)", syn: ["refund amount", "refunded amount"] }
+      ] },
+      reimb: { label: "Reimbursements", fields: [
+        { key: "date", label: "Approval Date", syn: ["approval date", "approval-date", "date"] },
+        { key: "rid", label: "Reimbursement ID", syn: ["reimbursement id", "reimbursement-id"] },
+        { key: "order", label: "Amazon Order ID", syn: ["amazon order id", "amazon-order-id", "order id"] },
+        { key: "reason", label: "Reason", syn: ["reason"] },
+        { key: "sku", label: "SKU", syn: ["sku", "msku"] },
+        { key: "fnsku", label: "FNSKU", syn: ["fnsku"] },
+        { key: "title", label: "Product Name", syn: ["product name", "product-name", "title"] },
+        { key: "per", label: "Amount Per Unit", syn: ["amount per unit", "amount-per-unit"] },
+        { key: "total", label: "Amount Total", syn: ["amount total", "amount-total"] },
+        { key: "qcash", label: "Quantity Reimbursed (Cash)", syn: ["quantity reimbursed cash", "quantity-reimbursed-cash"] },
+        { key: "qinv", label: "Quantity Reimbursed (Inventory)", syn: ["quantity reimbursed inventory", "quantity-reimbursed-inventory"] },
+        { key: "qtotal", label: "Quantity Reimbursed (Total)", syn: ["quantity reimbursed total", "quantity-reimbursed-total", "quantity reimbursed"] },
+        { key: "origType", label: "Original Reimbursement Type", syn: ["original reimbursement type", "original-reimbursement-type"] },
+        { key: "currency", label: "Currency", syn: ["currency unit", "currency-unit", "currency"] }
+      ] },
+      inbound: { label: "Inbound Shipments", fields: [
+        { key: "shipment", label: "Shipment ID", syn: ["shipment id", "fba shipment id", "shipment-id", "reference id"] },
+        { key: "sku", label: "SKU", syn: ["sku", "seller sku", "merchant sku", "msku"] },
+        { key: "fnsku", label: "FNSKU", syn: ["fnsku"] },
+        { key: "title", label: "Product Name", syn: ["product name", "title", "shipment name"] },
+        { key: "shipped", label: "Units Shipped / Expected", syn: ["shipped", "quantity shipped", "units shipped", "expected", "expected quantity", "units expected"] },
+        { key: "received", label: "Units Received", syn: ["received", "quantity received", "units received", "located", "units located"] },
+        { key: "date", label: "Delivery / Received Date", syn: ["delivery date", "received date", "date received", "last updated", "date", "shipped date", "created"] },
+        { key: "status", label: "Status", syn: ["status", "shipment status"] }
+      ] },
+      costs: { label: "SKU Sourcing Costs", fields: [
+        { key: "sku", label: "SKU", syn: ["sku", "msku", "seller sku", "merchant sku"] },
+        { key: "fnsku", label: "FNSKU", syn: ["fnsku"] },
+        { key: "cost", label: "Unit Sourcing Cost", syn: ["unit cost", "sourcing cost", "manufacturing cost", "cost", "cogs", "your price", "cost per unit"] }
+      ] }
+    };
+    var TYPE_ORDER = ["ledger", "returns", "reimb", "inbound", "costs"];
+
+    var state = { reports: {}, auditDate: null, findings: [], filter: "all", search: "", shown: 50, showReview: false, selected: null, sampleLoaded: false, msgs: [] };
+    var PAGE = 50;
+
+    function $(id) { return document.getElementById(id); }
+    function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
+    function money(n) { if (n == null || isNaN(n)) return "—"; var s = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (n < 0 ? "-$" : "$") + s; }
+    function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+    function normHeader(h) { return String(h || "").replace(/^\uFEFF/, "").toLowerCase().replace(/["']/g, "").replace(/[_\.]+/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim(); }
+    function normKey(s) { return String(s || "").trim().toUpperCase(); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function plural(n, w) { return n + " " + w + (Math.abs(n) === 1 ? "" : "s"); }
+
+    // ---------- CSV parser (RFC 4180-ish, auto delimiter) ----------
+    function detectDelim(text) {
+      var first = text.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 5).join("\n");
+      var counts = { ",": 0, ";": 0, "\t": 0, "|": 0 }, q = false;
+      for (var i = 0; i < first.length; i++) { var c = first[i]; if (c === '"') q = !q; else if (!q && counts.hasOwnProperty(c)) counts[c]++; }
+      var best = ",", n = -1; Object.keys(counts).forEach(function (k) { if (counts[k] > n) { n = counts[k]; best = k; } });
+      return best;
+    }
+    function parseCSV(text) {
+      text = String(text || "").replace(/^\uFEFF/, "");
+      var d = detectDelim(text), rows = [], row = [], f = "", q = false;
+      for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        if (q) {
+          if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+          else f += c;
+        } else {
+          if (c === '"' && f === "") q = true;
+          else if (c === d) { row.push(f); f = ""; }
+          else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+          else f += c;
+        }
+      }
+      if (f !== "" || row.length) { row.push(f); rows.push(row); }
+      return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ""; }); });
+    }
+
+    function autoMapFor(type, headers) {
+      var map = {}, used = {};
+      var hs = headers.map(normHeader);
+      TYPES[type].fields.forEach(function (fd) {
+        var found = -1;
+        for (var s = 0; s < fd.syn.length && found === -1; s++) {
+          var syn = normHeader(fd.syn[s]);
+          for (var i = 0; i < hs.length; i++) { if (!used[i] && hs[i] === syn) { found = i; break; } }
+        }
+        if (found === -1) {
+          for (var s2 = 0; s2 < fd.syn.length && found === -1; s2++) {
+            var sy = normHeader(fd.syn[s2]); if (sy.length < 5) continue;
+            for (var j = 0; j < hs.length; j++) { if (!used[j] && hs[j].indexOf(sy) !== -1) { found = j; break; } }
+          }
+        }
+        if (found !== -1) { map[fd.key] = found; used[found] = true; } else map[fd.key] = -1;
+      });
+      return map;
+    }
+    function detectType(headers) {
+      var hs = headers.map(normHeader);
+      function has(re) { return hs.some(function (h) { return re.test(h); }); }
+      if (has(/reimbursement id/) || (has(/amount per unit/) && has(/quantity reimbursed/))) return "reimb";
+      if (has(/return date/) || (has(/order id/) && has(/detailed disposition|license plate|status/))) return "returns";
+      if (has(/event type/) || (has(/adjusted date/) && has(/reason/)) || (has(/reason/) && has(/unreconciled|reconciled/))) return "ledger";
+      if ((has(/shipped|expected/) && has(/received|located/)) || (has(/shipment id/) && has(/received/))) return "inbound";
+      if (has(/cost|cogs/) && has(/^sku$|msku|fnsku|seller sku/)) return "costs";
+      return null;
+    }
+    function findHeaderRow(rows) {
+      var best = 0, bestScore = -1;
+      for (var i = 0; i < Math.min(rows.length, 20); i++) {
+        var hs = rows[i].map(normHeader), score = 0;
+        TYPE_ORDER.forEach(function (t) { TYPES[t].fields.forEach(function (fd) { if (hs.some(function (c) { return fd.syn.some(function (s) { return normHeader(s) === c; }); })) score += 2; }); });
+        score += hs.filter(function (c) { return c && isNaN(Number(c)); }).length * 0.05;
+        if (score > bestScore) { bestScore = score; best = i; }
+      }
+      return { idx: best, score: bestScore };
+    }
+
+    // ---------- value parsers ----------
+    function parseNum(v) {
+      if (v == null) return null;
+      var s = String(v).trim(); if (!s) return null;
+      var neg = false;
+      if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+      if (/-\s*$/.test(s)) neg = true;
+      if (/^-/.test(s) || /^\$\s*-/.test(s) || /-\s*\$/.test(s)) neg = true;
+      s = s.replace(/[^0-9.,]/g, "");
+      if (!s) return null;
+      if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+      else if (/,\d{1,2}$/.test(s) && s.indexOf(".") === -1) s = s.replace(",", "."); else s = s.replace(/,/g, "");
+      var n = parseFloat(s); if (isNaN(n)) return null;
+      return neg ? -Math.abs(n) : n;
+    }
+    function parseDate(v) {
+      if (!v) return null;
+      var s = String(v).trim(); if (!s) return null;
+      var m;
+      if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return mkDate(+m[1], +m[2], +m[3]);
+      if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return mkDate(+m[1], +m[2], +m[3]);
+      if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) {
+        var y = +m[3]; if (y < 100) y += 2000;
+        var a = +m[1], b = +m[2];
+        if (a > 12 && b <= 12) return mkDate(y, b, a); // DD/MM/YYYY
+        return mkDate(y, a, b);
+      }
+      if ((m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/))) return mkDate(+m[3], +m[2], +m[1]);
+      var d = new Date(s.replace(/\s+(UTC|GMT|PST|PDT|MST|EST|EDT)$/i, ""));
+      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      return null;
+    }
+    function mkDate(y, m, d) { if (m < 1 || m > 12 || d < 1 || d > 31) return null; var x = new Date(y, m - 1, d); return x.getMonth() === m - 1 ? x : null; }
+    function fmtDate(d) { if (!d) return "—"; return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+    function isoDate(d) { if (!d) return ""; return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    function addDays(d, n) { if (!d) return null; var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+    function daysBetween(a, b) { if (!a || !b) return null; var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()), ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()); return Math.round((ub - ua) / 86400000); }
+
+    // ---------- reason classification ----------
+    var LOST_CODES = { "M": 1, "5": 1 };
+    var DMG_CODES = { "6": 1, "7": 1, "E": 1, "H": 1, "K": 1, "U": 1 };
+    function ledgerLossKind(reason, disp) {
+      var r = String(reason || "").trim(); var up = r.toUpperCase();
+      if (LOST_CODES[up]) return "lost";
+      if (DMG_CODES[up]) return "damaged";
+      if (/misplac|lost|missing/.test(r.toLowerCase()) && !/found/.test(r.toLowerCase())) return "lost";
+      if (/damag/.test(r.toLowerCase()) && /amazon|fulfil|warehouse|fc/.test(r.toLowerCase())) return "damaged";
+      if (/damag/.test(r.toLowerCase()) && !/customer|carrier|distributor/.test(r.toLowerCase())) return "damaged";
+      return null;
+    }
+    function isFoundReason(reason) { var up = String(reason || "").trim().toUpperCase(); return up === "F" || /inventory found|found/.test(up.toLowerCase()); }
+    function reimbKind(reason, origType) {
+      var r = String(reason || "").toLowerCase().replace(/[\s\-]+/g, "_");
+      if (/reversal|reversed|clawback/.test(r)) {
+        var o = String(origType || "").toLowerCase();
+        if (/inbound/.test(o)) return { kind: "inbound", reversal: true };
+        if (/customer|return|refund/.test(o)) return { kind: "return", reversal: true };
+        return { kind: "warehouse", reversal: true };
+      }
+      if (/inbound/.test(r)) return { kind: "inbound", reversal: false };
+      if (/customer|return|refund/.test(r)) return { kind: "return", reversal: false };
+      if (/lost|damag|warehouse|fc_/.test(r)) return { kind: "warehouse", reversal: false };
+      return { kind: "other", reversal: false };
+    }
+
+    // ---------- settings ----------
+    function intSetting(id, def, min, max) {
+      var e = $(id), v = parseInt(e.value, 10);
+      if (isNaN(v) || v < min || v > max) { e.setAttribute("aria-invalid", "true"); return def; }
+      e.removeAttribute("aria-invalid"); return v;
+    }
+    function getRules() {
+      var ad = parseDate($("audit-date").value) || new Date();
+      var dc = parseNum($("default-cost").value);
+      return {
+        auditDate: ad,
+        defaultCost: dc != null && dc >= 0 ? dc : null,
+        whWindow: intSetting("wh-window", 60, 1, 730),
+        retWait: intSetting("ret-wait", 45, 0, 365),
+        retWindow: intSetting("ret-window", 120, 1, 730),
+        inbWindow: intSetting("inb-window", 270, 1, 1095),
+        useUnrec: $("opt-ledger-unrec").checked
+      };
+    }
+
+    function cellOf(rep, row, key) { var i = rep.map[key]; return i == null || i < 0 ? "" : (row[i] == null ? "" : String(row[i]).trim()); }
+
+    // ---------- audit engine ----------
+    function runAudit() {
+      var R = getRules();
+      state.auditDate = R.auditDate;
+      var findings = [];
+      var costs = {}, costSrc = {};
+      var reimb = state.reports.reimb;
+
+      // sourcing costs: cost file > median reimbursement per-unit > fallback
+      if (state.reports.costs) {
+        var cr = state.reports.costs;
+        cr.rows.forEach(function (row) {
+          var k = normKey(cellOf(cr, row, "sku")) || normKey(cellOf(cr, row, "fnsku"));
+          var c = parseNum(cellOf(cr, row, "cost"));
+          if (k && c != null && c >= 0) { costs[k] = c; costSrc[k] = "cost file"; var f = normKey(cellOf(cr, row, "fnsku")); if (f && costs[f] == null) { costs[f] = c; costSrc[f] = "cost file"; } }
+        });
+      }
+      var reimbRows = [];
+      var perUnit = {};
+      if (reimb) {
+        reimb.rows.forEach(function (row, idx) {
+          var reason = cellOf(reimb, row, "reason");
+          var k = reimbKind(reason, cellOf(reimb, row, "origType"));
+          var qt = parseNum(cellOf(reimb, row, "qtotal"));
+          if (qt == null) { var a = parseNum(cellOf(reimb, row, "qcash")) || 0, b = parseNum(cellOf(reimb, row, "qinv")) || 0; qt = a + b; }
+          var total = parseNum(cellOf(reimb, row, "total"));
+          var per = parseNum(cellOf(reimb, row, "per"));
+          var rec = { idx: idx, date: parseDate(cellOf(reimb, row, "date")), rid: cellOf(reimb, row, "rid"), order: normKey(cellOf(reimb, row, "order")),
+            sku: cellOf(reimb, row, "sku"), fnsku: cellOf(reimb, row, "fnsku"), title: cellOf(reimb, row, "title"), reason: reason, kind: k.kind, reversal: k.reversal,
+            qty: qt || 0, total: total, per: per };
+          reimbRows.push(rec);
+          var sk = normKey(rec.sku);
+          if (sk && per != null && per > 0 && !k.reversal) { (perUnit[sk] = perUnit[sk] || []).push(per); }
+        });
+      }
+      function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+      function unitCost(sku, fnsku) {
+        var k = normKey(sku), f = normKey(fnsku);
+        if (k && costs[k] != null) return { cost: costs[k], src: "cost file" };
+        if (f && costs[f] != null) return { cost: costs[f], src: "cost file" };
+        if (k && perUnit[k]) return { cost: median(perUnit[k]), src: "past reimbursement per unit" };
+        if (R.defaultCost != null) return { cost: R.defaultCost, src: "fallback unit cost" };
+        return { cost: null, src: "no cost found" };
+      }
+
+      // (a) warehouse lost & damaged
+      var L = state.reports.ledger;
+      if (L) {
+        var groups = {};
+        L.rows.forEach(function (row, idx) {
+          var ev = cellOf(L, row, "event").toLowerCase();
+          if (L.map.event >= 0 && ev && !/adjust/.test(ev)) return;
+          var reason = cellOf(L, row, "reason");
+          var kind = ledgerLossKind(reason, cellOf(L, row, "disp"));
+          var qty = parseNum(cellOf(L, row, "qty"));
+          var sku = cellOf(L, row, "sku") || cellOf(L, row, "fnsku");
+          var key = normKey(sku);
+          if (!key) return;
+          if (kind && qty != null && qty < 0) {
+            var g = groups[key] || (groups[key] = { sku: sku, fnsku: cellOf(L, row, "fnsku"), asin: cellOf(L, row, "asin"), title: cellOf(L, row, "title"), lost: 0, dmg: 0, found: 0, unrec: 0, hasUnrec: false, reconciled: 0, first: null, last: null, refs: [], fcs: {}, rows: 0, lostRows: 0 });
+            var units = Math.abs(qty);
+            if (kind === "lost") g.lost += units; else g.dmg += units;
+            g.lostRows++; g.rows++;
+            var un = parseNum(cellOf(L, row, "unreconciled"));
+            if (L.map.unreconciled >= 0 && un != null) { g.unrec += Math.abs(un); g.hasUnrec = true; }
+            var rc = parseNum(cellOf(L, row, "reconciled")); if (rc != null) g.reconciled += Math.abs(rc);
+            var d = parseDate(cellOf(L, row, "date"));
+            if (d) { if (!g.first || d < g.first) g.first = d; if (!g.last || d > g.last) g.last = d; }
+            var ref = cellOf(L, row, "ref"); if (ref) g.refs.push(ref);
+            var fc = cellOf(L, row, "fc"); if (fc) g.fcs[fc] = 1;
+          }
+        });
+        // found units
+        L.rows.forEach(function (row) {
+          var ev = cellOf(L, row, "event").toLowerCase();
+          if (L.map.event >= 0 && ev && !/adjust/.test(ev)) return;
+          if (!isFoundReason(cellOf(L, row, "reason"))) return;
+          var qty = parseNum(cellOf(L, row, "qty")); if (qty == null || qty <= 0) return;
+          var key = normKey(cellOf(L, row, "sku") || cellOf(L, row, "fnsku"));
+          if (groups[key]) groups[key].found += qty;
+        });
+        Object.keys(groups).forEach(function (key) {
+          var g = groups[key];
+          var gross = g.lost + g.dmg;
+          var wh = reimbRows.filter(function (r) { return r.kind === "warehouse" && (normKey(r.sku) === key || (g.fnsku && normKey(r.fnsku) === normKey(g.fnsku))); });
+          var reimbNet = wh.reduce(function (a, r) { return a + r.qty; }, 0);
+          var reimbRev = wh.filter(function (r) { return r.qty < 0; }).reduce(function (a, r) { return a + Math.abs(r.qty); }, 0);
+          var openLedger, basis;
+          if (R.useUnrec && g.hasUnrec) { openLedger = g.unrec; basis = "unreconciled quantity " + g.unrec; }
+          else { openLedger = Math.max(0, gross - g.found); basis = gross + " lost/damaged − " + g.found + " found"; }
+          // reimbursements: unreconciled may already net reimbursements; subtract only the part not already reconciled
+          var subtract = reimbNet;
+          if (R.useUnrec && g.hasUnrec) subtract = Math.max(0, reimbNet - g.reconciled);
+          var open = Math.max(0, openLedger - Math.max(0, subtract));
+          var uc = unitCost(g.sku, g.fnsku);
+          var deadline = addDays(g.last, R.whWindow);
+          var age = daysBetween(g.last, R.auditDate);
+          var daysLeft = daysBetween(R.auditDate, deadline);
+          var status = open > 0 ? (daysLeft < 0 ? "closed" : "open") : "covered";
+          var kindLabel = g.lost && g.dmg ? "Warehouse lost & damaged" : (g.dmg ? "Damaged in warehouse" : "Lost in warehouse");
+          var parts = [];
+          if (g.lost) parts.push(plural(g.lost, "unit") + " misplaced or lost");
+          if (g.dmg) parts.push(plural(g.dmg, "unit") + " damaged");
+          var why = parts.join(" and ") + " in the ledger. Open: " + basis +
+            (reimbNet ? "; warehouse reimbursements net " + reimbNet + (reimbRev ? " (after " + plural(reimbRev, "reversal unit") + ")" : "") + (subtract !== reimbNet ? ", already reflected in reconciled quantity" : "") : "; no warehouse reimbursement found") +
+            ". " + open + " unaccounted.";
+          if (status === "closed") why += " The " + R.whWindow + "-day claim window closed on " + fmtDate(deadline) + ".";
+          if (status === "covered") why += " Fully reconciled or reimbursed.";
+          findings.push({ id: "wh-" + key, cat: "wh", type: kindLabel, tagCls: g.dmg && !g.lost ? "dmg" : "lost", sku: g.sku, fnsku: g.fnsku, asin: g.asin, title: g.title,
+            ref: g.refs[0] || "", refs: g.refs, fc: Object.keys(g.fcs).join(", "), units: open, gross: gross, date: g.last, deadline: deadline, daysLeft: daysLeft, age: age,
+            status: status, cost: uc.cost, costSrc: uc.src, value: uc.cost != null ? round2(open * uc.cost) : null, why: why, reimbNet: reimbNet });
+        });
+      }
+
+      // (b) customer returns refunded > wait days, not returned, not reimbursed
+      var RT = state.reports.returns;
+      if (RT) {
+        var ledgerReturns = {};
+        if (L && L.map.event >= 0) {
+          L.rows.forEach(function (row) {
+            if (!/customer\s*return/i.test(cellOf(L, row, "event"))) return;
+            var q = parseNum(cellOf(L, row, "qty")) || 0; if (q <= 0) return;
+            var o = normKey(cellOf(L, row, "ref"));
+            var k2 = normKey(cellOf(L, row, "sku") || cellOf(L, row, "fnsku"));
+            if (o) ledgerReturns[o + "|" + k2] = (ledgerReturns[o + "|" + k2] || 0) + q;
+          });
+        }
+        var retGroups = {};
+        RT.rows.forEach(function (row, idx) {
+          var order = normKey(cellOf(RT, row, "order"));
+          var sku = cellOf(RT, row, "sku") || cellOf(RT, row, "fnsku");
+          var key = order + "|" + normKey(sku);
+          var q = parseNum(cellOf(RT, row, "qty")); if (q == null) q = 1;
+          var g = retGroups[key] || (retGroups[key] = { order: order, sku: sku, fnsku: cellOf(RT, row, "fnsku"), asin: cellOf(RT, row, "asin"), title: cellOf(RT, row, "title"), qty: 0, received: 0, date: null, statuses: {}, refund: null });
+          var st = cellOf(RT, row, "status"), fc = cellOf(RT, row, "fc"), disp = cellOf(RT, row, "disp");
+          var back = /returned to inventory|received|repackag|graded/i.test(st) || (!!fc && !/reimburs/i.test(st)) || (!!disp && disp !== "-" && !/reimburs/i.test(st));
+          g.qty += Math.abs(q);
+          if (back) g.received += Math.abs(q);
+          var d = parseDate(cellOf(RT, row, "date")); if (d && (!g.date || d < g.date)) g.date = d;
+          if (st) g.statuses[st] = 1;
+          var rf = parseNum(cellOf(RT, row, "refund")); if (rf != null) g.refund = (g.refund || 0) + Math.abs(rf);
+        });
+        Object.keys(retGroups).forEach(function (key) {
+          var g = retGroups[key];
+          var lr = ledgerReturns[key] || 0;
+          var received = Math.max(g.received, Math.min(lr, g.qty));
+          var rr = reimbRows.filter(function (r) { return r.kind === "return" && r.order && r.order === g.order && (normKey(r.sku) === normKey(g.sku) || !r.sku); });
+          var reimbNet = rr.reduce(function (a, r) { return a + r.qty; }, 0);
+          var missing = Math.max(0, g.qty - received);
+          var open = Math.max(0, missing - Math.max(0, reimbNet));
+          var age = daysBetween(g.date, R.auditDate);
+          var openDate = addDays(g.date, R.retWait + 1);
+          var deadline = addDays(g.date, R.retWindow);
+          var daysLeft = daysBetween(R.auditDate, deadline);
+          var status;
+          if (open <= 0) status = "covered";
+          else if (age == null) status = "review";
+          else if (age <= R.retWait) status = "waiting";
+          else if (daysLeft < 0) status = "closed";
+          else status = "open";
+          var uc = unitCost(g.sku, g.fnsku);
+          var val = g.refund != null && g.qty ? round2(open * g.refund / g.qty) : (uc.cost != null ? round2(open * uc.cost) : null);
+          var why = plural(g.qty, "unit") + " refunded" + (g.date ? " on " + fmtDate(g.date) : "") + (age != null ? " (" + plural(age, "day") + " before the audit date)" : "") + ". " +
+            (received ? received + " returned to inventory. " : "No returned unit in inventory. ") +
+            (reimbNet ? "Customer-return reimbursements net " + reimbNet + ". " : "No customer-return reimbursement for this order. ") +
+            (rr.some(function (r) { return r.reversal; }) ? "A reimbursement reversal was applied to this order. " : "");
+          if (status === "waiting") why += "Only " + plural(age, "day") + " since the refund; flagged after " + R.retWait + " days (" + fmtDate(openDate) + ").";
+          if (status === "closed") why += "The " + R.retWindow + "-day claim window closed on " + fmtDate(deadline) + ".";
+          if (status === "open") why += plural(open, "unit") + " may be claimable.";
+          findings.push({ id: "ret-" + key, cat: "ret", type: "Customer return not received", tagCls: "ret", sku: g.sku, fnsku: g.fnsku, asin: g.asin, title: g.title, ref: g.order,
+            units: open, gross: g.qty, date: g.date, deadline: deadline, daysLeft: daysLeft, age: age, status: status, cost: uc.cost, costSrc: g.refund != null ? "refund amount" : uc.src, value: val, why: why, reimbNet: reimbNet });
+        });
+      }
+
+      // (c) inbound shipment receiving shortages
+      var IN = state.reports.inbound;
+      if (IN) {
+        var inbReimb = reimbRows.filter(function (r) { return r.kind === "inbound"; });
+        var usedInb = {};
+        IN.rows.forEach(function (row, idx) {
+          var ship = parseNum(cellOf(IN, row, "shipped")), recv = parseNum(cellOf(IN, row, "received"));
+          if (ship == null) return;
+          if (recv == null) recv = 0;
+          var short = Math.round(ship - recv);
+          if (short <= 0) return;
+          var sku = cellOf(IN, row, "sku") || cellOf(IN, row, "fnsku");
+          var shipment = cellOf(IN, row, "shipment");
+          var matches = inbReimb.filter(function (r) { return normKey(r.sku) === normKey(sku) || (cellOf(IN, row, "fnsku") && normKey(r.fnsku) === normKey(cellOf(IN, row, "fnsku"))); });
+          // inbound reimbursements rarely carry the shipment ID; allocate per SKU in row order
+          var avail = matches.reduce(function (a, r) { return a + r.qty; }, 0) - (usedInb[normKey(sku)] || 0);
+          var applied = Math.max(0, Math.min(short, avail));
+          usedInb[normKey(sku)] = (usedInb[normKey(sku)] || 0) + applied;
+          var open = Math.max(0, short - applied);
+          var d = parseDate(cellOf(IN, row, "date"));
+          var deadline = addDays(d, R.inbWindow);
+          var daysLeft = daysBetween(R.auditDate, deadline);
+          var status = open > 0 ? (daysLeft != null && daysLeft < 0 ? "closed" : "open") : "covered";
+          var uc = unitCost(sku, cellOf(IN, row, "fnsku"));
+          var why = ship + " shipped, " + recv + " received: " + plural(short, "unit") + " short. " + (applied ? applied + " already reimbursed as inbound loss. " : "No inbound reimbursement found for this SKU. ") +
+            (status === "closed" ? "The " + R.inbWindow + "-day inbound window closed on " + fmtDate(deadline) + "." : plural(open, "unit") + " may be claimable.");
+          findings.push({ id: "inb-" + idx, cat: "inb", type: "Inbound receiving shortage", tagCls: "inb", sku: sku, fnsku: cellOf(IN, row, "fnsku"), title: cellOf(IN, row, "title"), ref: shipment,
+            units: open, gross: short, date: d, deadline: deadline, daysLeft: daysLeft, status: status, cost: uc.cost, costSrc: uc.src, value: uc.cost != null ? round2(open * uc.cost) : null, why: why, reimbNet: applied });
+        });
+      }
+
+      // reversals / clawbacks (informational)
+      reimbRows.filter(function (r) { return r.reversal || r.qty < 0 || (r.total != null && r.total < 0); }).forEach(function (r) {
+        findings.push({ id: "rev-" + r.idx, cat: "rev", type: "Reimbursement reversal", tagCls: "rev", sku: r.sku, fnsku: r.fnsku, title: r.title, ref: r.rid, units: Math.abs(r.qty), gross: Math.abs(r.qty),
+          date: r.date, deadline: null, daysLeft: null, status: "review", cost: r.per != null ? Math.abs(r.per) : null, costSrc: "reversal amount", value: r.total != null ? round2(Math.abs(r.total)) : null,
+          why: "Amazon reversed " + plural(Math.abs(r.qty), "unit") + " (" + money(r.total != null ? Math.abs(r.total) : null) + ")" + (r.reason ? ", reason " + r.reason : "") + ". Units were likely found or returned. Review only; not counted as recoverable.", reimbNet: r.qty });
+      });
+
+      var order = { open: 0, waiting: 1, review: 2, closed: 3, covered: 4 };
+      findings.sort(function (a, b) { return (order[a.status] - order[b.status]) || ((b.value || 0) - (a.value || 0)) || a.sku.localeCompare(b.sku); });
+      state.findings = findings;
+      renderResults();
+    }
+
+    // ---------- rendering ----------
+    var STATUS_LABEL = { open: "Open", waiting: "Waiting period", closed: "Window closed", covered: "Reconciled", review: "Review" };
+    function isListed(f) { return f.status === "open" || state.showReview; }
+    function renderResults() {
+      var F = state.findings;
+      $("results").classList.toggle("show", Object.keys(state.reports).length > 0);
+      function sum(list) { return round2(list.reduce(function (a, f) { return a + (f.value || 0); }, 0)); }
+      var open = F.filter(function (f) { return f.status === "open"; });
+      $("kpi-recover").textContent = money(sum(open));
+      var missingCost = open.filter(function (f) { return f.value == null; }).reduce(function (a, f) { return a + f.units; }, 0);
+      $("kpi-recover-note").textContent = plural(open.reduce(function (a, f) { return a + f.units; }, 0), "open unit") + " within claim windows" + (missingCost ? " · " + plural(missingCost, "unit") + " missing a cost" : "");
+      [["wh", "kpi-wh", "kpi-wh-amt"], ["ret", "kpi-ret", "kpi-ret-amt"], ["inb", "kpi-inb", "kpi-inb-amt"]].forEach(function (x) {
+        var l = open.filter(function (f) { return f.cat === x[0]; });
+        $(x[1]).textContent = String(l.reduce(function (a, f) { return a + f.units; }, 0));
+        $(x[2]).textContent = money(sum(l)) + " · " + plural(l.length, "SKU group").replace("SKU groups", "rows").replace("SKU group", "row");
+      });
+      var rv = F.filter(function (f) { return f.cat === "rev"; });
+      $("kpi-rev").textContent = String(rv.length);
+      $("kpi-rev-amt").textContent = money(sum(rv)) + " reversed";
+      renderTable();
+      buildCaseSelect();
+    }
+
+    function visibleFindings() {
+      var q = state.search.trim().toLowerCase();
+      return state.findings.filter(function (f) {
+        if (!isListed(f)) return false;
+        if (state.filter === "urgent") { if (f.status !== "open" || f.daysLeft == null || f.daysLeft > 14) return false; }
+        else if (state.filter !== "all" && f.cat !== state.filter) return false;
+        if (q && [f.sku, f.fnsku, f.asin, f.title, f.ref, f.type].join(" ").toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function deadlineText(f) {
+      if (!f.deadline) return { main: "—", sub: "", cls: "" };
+      if (f.status === "waiting") return { main: fmtDate(f.deadline), sub: "opens " + fmtDate(addDays(f.date, getRules().retWait + 1)), cls: "" };
+      if (f.daysLeft < 0) return { main: fmtDate(f.deadline), sub: "closed", cls: "past" };
+      return { main: fmtDate(f.deadline), sub: plural(f.daysLeft, "day") + " left", cls: f.daysLeft <= 14 ? "urgent" : "" };
+    }
+    function statusTag(f) {
+      var cls = "tag st" + (f.status === "open" ? (f.daysLeft != null && f.daysLeft <= 14 ? " urgent" : " open") : "");
+      return el("span", cls, f.status === "open" && f.daysLeft != null && f.daysLeft <= 14 ? "Closes soon" : STATUS_LABEL[f.status]);
+    }
+    function renderTable() {
+      var list = visibleFindings();
+      var shown = list.slice(0, state.shown || PAGE);
+      var tb = $("disc-body"); tb.textContent = "";
+      var cards = $("flag-cards"); cards.textContent = "";
+      shown.forEach(function (f) {
+        var tr = document.createElement("tr");
+        if (state.selected === f.id) tr.className = "selected";
+        var td1 = document.createElement("td"); var s = el("span", "sku", f.sku || "—"); td1.appendChild(s);
+        var sub = el("span", "sku-sub"); if (f.fnsku) sub.appendChild(document.createTextNode(f.fnsku + (f.ref ? " · " : ""))); if (f.ref) sub.appendChild(el("span", "nobr", (f.cat === "ret" ? "Order " : f.cat === "inb" ? "Shipment " : f.cat === "rev" ? "Reimb. " : "Ref ") + f.ref)); td1.appendChild(sub);
+        tr.appendChild(td1);
+        var td2 = document.createElement("td"); td2.appendChild(el("span", "tag " + f.tagCls, f.type)); td2.appendChild(statusTag(f)); tr.appendChild(td2);
+        tr.appendChild(el("td", "num", String(f.units)));
+        tr.appendChild(el("td", "dt", fmtDate(f.date)));
+        tr.appendChild(el("td", "why", f.why));
+        tr.appendChild(el("td", "num", f.cat === "rev" ? "−" + money(f.value).replace("-", "") : money(f.value)));
+        var dl = deadlineText(f); var td7 = document.createElement("td"); td7.appendChild(el("span", "dl", dl.main)); if (dl.sub) td7.appendChild(el("span", "dl-days " + dl.cls, dl.sub)); tr.appendChild(td7);
+        var td8 = document.createElement("td"); var b = el("button", "row-btn", "Draft case"); b.type = "button"; b.setAttribute("aria-label", "Draft case for " + (f.sku || "row") + " " + f.type);
+        b.addEventListener("click", function () { selectCase(f.id, true); }); td8.appendChild(b); tr.appendChild(td8);
+        tb.appendChild(tr);
+
+        var li = el("li", "flag-card" + (state.selected === f.id ? " selected" : ""));
+        var top = el("div", "fc-top"); top.appendChild(el("span", "sku", f.sku || "—")); top.appendChild(el("span", "fc-amt", f.cat === "rev" ? "−" + money(f.value).replace("-", "") : money(f.value))); li.appendChild(top);
+        var tags = el("div"); tags.appendChild(el("span", "tag " + f.tagCls, f.type)); tags.appendChild(statusTag(f)); li.appendChild(tags);
+        var meta = el("div", "fc-meta"); if (f.fnsku) meta.appendChild(document.createTextNode(f.fnsku + " · ")); if (f.ref) { meta.appendChild(el("span", "nobr", (f.cat === "ret" ? "Order " : f.cat === "inb" ? "Shipment " : f.cat === "rev" ? "Reimb. " : "Ref ") + f.ref)); } meta.appendChild(document.createTextNode(" · " + fmtDate(f.date))); li.appendChild(meta);
+        li.appendChild(el("p", "fc-why", f.why));
+        var bot = el("div", "fc-bottom"); bot.appendChild(el("span", "", plural(f.units, "unit") + (dl.main !== "—" ? " · claim by " + dl.main + (dl.sub ? " (" + dl.sub + ")" : "") : "")));
+        var b2 = el("button", "row-btn", "Draft case"); b2.type = "button"; b2.setAttribute("aria-label", "Draft case for " + (f.sku || "row") + " " + f.type);
+        b2.addEventListener("click", function () { selectCase(f.id, true); }); bot.appendChild(b2); li.appendChild(bot);
+        cards.appendChild(li);
+      });
+      $("disc-empty").hidden = list.length > 0;
+      if (!list.length && !state.showReview && state.findings.some(function (f) { var q = state.search.trim().toLowerCase(); return f.status !== "open" && (state.filter === "all" || state.filter === "urgent" || f.cat === state.filter) && (!q || [f.sku, f.fnsku, f.asin, f.title, f.ref, f.type].join(" ").toLowerCase().indexOf(q) !== -1); })) {
+        $("disc-empty").textContent = "Only review-only rows match this filter (waiting period, window closed, reconciled, or reversals). Turn on \"Show review-only\" to see them.";
+      } else $("disc-empty").textContent = "No discrepancies match this filter.";
+      var more = $("flags-more");
+      more.hidden = list.length <= shown.length;
+      $("flags-more-note").textContent = "Showing " + shown.length + " of " + list.length;
+    }
+
+    // ---------- case templates ----------
+    function caseText(f) {
+      var seller = $("case-seller").value.trim();
+      var sign = seller ? "\n\nThank you,\n" + seller : "\n\nThank you.";
+      var head = "Hello FBA Seller Support,\n\n";
+      if (!f) return "";
+      var units = plural(f.units, "unit");
+      var costLine = f.cost != null ? "My sourcing cost for this SKU is " + money(f.cost) + " per unit.\n" : "";
+      if (f.cat === "wh") {
+        var dmg = /Damaged/.test(f.type);
+        return head + "I am requesting a reimbursement review for inventory " + (dmg ? "damaged" : "lost") + " in an Amazon fulfillment center.\n\n" +
+          "SKU: " + f.sku + "\nFNSKU: " + (f.fnsku || "[FNSKU]") + (f.asin ? "\nASIN: " + f.asin : "") + "\n" + (dmg ? "Transaction item ID" : "Reference ID") + ": " + (f.refs && f.refs.length ? f.refs.join(", ") : "[reference ID]") +
+          (f.fc ? "\nFulfillment center: " + f.fc : "") + "\nAdjustment date: " + fmtDate(f.date) + "\nUnits still unaccounted: " + f.units + "\n\n" +
+          "My Inventory Ledger shows " + units + " of this SKU " + (dmg ? "damaged at the fulfillment center" : "misplaced or lost") + " that have not been found, returned to sellable inventory, or reimbursed. " +
+          costLine + "\nCould you please investigate and reimburse the outstanding units? I can provide a supplier invoice showing my sourcing cost if needed." + sign;
+      }
+      if (f.cat === "ret") {
+        return head + "I am requesting a reimbursement review for a customer return that was not received.\n\n" +
+          "Order ID: " + (f.ref || "[order ID]") + "\nSKU: " + f.sku + "\nFNSKU: " + (f.fnsku || "[FNSKU]") + "\nRefund date: " + fmtDate(f.date) + "\nUnits not returned: " + f.units + "\n\n" +
+          "The customer was refunded for this order" + (f.age != null ? " " + plural(f.age, "day") + " ago" : "") + ", but " + units + " " + (f.units === 1 ? "has" : "have") + " not been returned to my inventory, and I have not received a reimbursement for this order. " +
+          "Could you please investigate and reimburse me if the item was not returned?" + sign;
+      }
+      if (f.cat === "inb") {
+        return head + "I am requesting an investigation of a receiving shortage on an inbound shipment to Amazon.\n\n" +
+          "Shipment ID: " + (f.ref || "[shipment ID]") + "\nSKU: " + f.sku + "\nFNSKU: " + (f.fnsku || "[FNSKU]") + "\nDelivery date: " + fmtDate(f.date) + "\nUnits short: " + f.gross + "\nUnits not yet reimbursed: " + f.units + "\n\n" +
+          "The shipment contents show fewer units received than were shipped for this SKU, and " + units + " remain unaccounted for after reimbursements." + (costLine ? "\n" + costLine : "") +
+          "\nI have attached the proof of delivery and can provide supplier invoices and the packing details. Could you please investigate and reimburse the missing units?" + sign;
+      }
+      return head + "I am asking about a reimbursement reversal.\n\nReimbursement ID: " + (f.ref || "[reimbursement ID]") + "\nSKU: " + f.sku + "\nReversal date: " + fmtDate(f.date) + "\nUnits reversed: " + f.units + "\n\n" +
+        "My Reimbursements report shows a reversal for this SKU. Could you please confirm whether the units were found and returned to my sellable inventory?" + sign;
+    }
+    function buildCaseSelect() {
+      var sel = $("case-select"); var prev = state.selected;
+      sel.textContent = "";
+      var list = state.findings.filter(function (f) { return f.status === "open"; }).concat(state.findings.filter(function (f) { return f.status !== "open"; }));
+      if (!list.length) { var o = document.createElement("option"); o.value = ""; o.textContent = "No discrepancies found"; sel.appendChild(o); $("case-text").value = ""; state.selected = null; return; }
+      list.forEach(function (f) { var o = document.createElement("option"); o.value = f.id; o.textContent = f.sku + " · " + f.type + " · " + plural(f.units, "unit") + " · " + STATUS_LABEL[f.status]; sel.appendChild(o); });
+      var keep = list.some(function (f) { return f.id === prev; }) ? prev : list[0].id;
+      sel.value = keep; state.selected = keep;
+      renderCase();
+    }
+    function renderCase() {
+      var f = state.findings.filter(function (x) { return x.id === state.selected; })[0];
+      $("case-text").value = f ? caseText(f) : "";
+    }
+    function selectCase(id, scroll) {
+      state.selected = id; $("case-select").value = id; renderCase(); renderTable();
+      if (scroll) { $("case-text").scrollIntoView({ behavior: "smooth", block: "center" }); $("case-text").focus({ preventScroll: true }); toast("Case template drafted."); }
+    }
+
+    // ---------- exports ----------
+    function csvSafe(v) {
+      var s = v == null ? "" : String(v);
+      if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function toCSV(rows) { return rows.map(function (r) { return r.map(csvSafe).join(","); }).join("\r\n") + "\r\n"; }
+    function download(name, text, type) {
+      var blob = new Blob(["\uFEFF" + text], { type: type || "text/csv;charset=utf-8" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+    function auditRows(all) {
+      var out = [["Category", "Discrepancy", "Status", "SKU", "FNSKU", "ASIN", "Title", "Reference / Order / Shipment ID", "Fulfillment Center", "Event Date", "Units Affected", "Open Units", "Reimbursed Units (net)", "Unit Cost", "Cost Source", "Estimated Value", "Claim By", "Days Left", "Explanation"]];
+      state.findings.filter(function (f) { return all || f.status === "open"; }).forEach(function (f) {
+        out.push([f.cat === "wh" ? "Warehouse" : f.cat === "ret" ? "Customer return" : f.cat === "inb" ? "Inbound" : "Reversal", f.type, STATUS_LABEL[f.status], f.sku, f.fnsku || "", f.asin || "", f.title || "", f.ref || "", f.fc || "",
+          isoDate(f.date), f.gross, f.cat === "rev" ? "" : f.units, f.reimbNet == null ? "" : f.reimbNet, f.cost == null ? "" : f.cost.toFixed(2), f.costSrc || "", f.value == null ? "" : (f.cat === "rev" ? -f.value : f.value).toFixed(2),
+          isoDate(f.deadline), f.daysLeft == null ? "" : f.daysLeft, f.why]);
+      });
+      return out;
+    }
+
+    // ---------- loading ----------
+    function addReport(text, name, forcedType) {
+      var rows = parseCSV(text);
+      if (rows.length < 2) return { ok: false, msg: name + ": no data rows found." };
+      var h = findHeaderRow(rows);
+      var headers = rows[h.idx].map(function (x, i) { return String(x).trim() || "Column " + (i + 1); });
+      var type = forcedType || detectType(headers);
+      if (!type) return { ok: false, msg: name + ": report type not recognized. Expected an Inventory Ledger, Customer Returns, Reimbursements, Inbound Shipments, or SKU cost CSV." };
+      var replaced = !!state.reports[type];
+      state.reports[type] = { type: type, name: name, headers: headers, rows: rows.slice(h.idx + 1), map: autoMapFor(type, headers), headerIdx: h.idx };
+      return { ok: true, type: type, replaced: replaced };
+    }
+    function afterLoad(msgs) {
+      renderSlots();
+      buildMapper();
+      var any = Object.keys(state.reports).length > 0;
+      $("mapper").hidden = !any;
+      $("btn-clear").hidden = !any;
+      if (msgs && msgs.length) $("file-meta").textContent = msgs.join(" ");
+      if (any) { runAudit(); }
+      else { $("results").classList.remove("show"); state.findings = []; }
+    }
+    function renderSlots() {
+      var ul = $("report-slots"); ul.textContent = "";
+      TYPE_ORDER.forEach(function (t, i) {
+        var rep = state.reports[t];
+        var li = el("li", rep ? "loaded" : "");
+        li.appendChild(el("span", "slot-ic", rep ? "✓" : String(i + 1)));
+        var mid = el("div");
+        mid.appendChild(el("span", "slot-name", TYPES[t].label + (t === "inbound" || t === "costs" ? " (optional)" : "")));
+        var sf = el("span", "slot-file");
+        if (rep) { rep.name.split(/(?<=[_\-.])/).forEach(function (part) { sf.appendChild(document.createTextNode(part)); sf.appendChild(document.createElement("wbr")); }); sf.appendChild(document.createTextNode(" · " + plural(rep.rows.length, "row"))); } else sf.textContent = "Not loaded";
+        mid.appendChild(sf);
+        li.appendChild(mid);
+        var act = el("div", "slot-actions");
+        if (rep) {
+          var lab = el("label", "sr-only", "Report type for " + rep.name); lab.htmlFor = "slot-type-" + t; act.appendChild(lab);
+          var sel = document.createElement("select"); sel.id = "slot-type-" + t;
+          TYPE_ORDER.forEach(function (o) { var op = document.createElement("option"); op.value = o; op.textContent = TYPES[o].label; sel.appendChild(op); });
+          sel.value = t;
+          sel.addEventListener("change", function () {
+            var nt = sel.value; if (nt === t) return;
+            var moved = state.reports[t];
+            var replacedMsg = state.reports[nt] ? " Replaced " + state.reports[nt].name + "." : "";
+            delete state.reports[t];
+            moved.type = nt; moved.map = autoMapFor(nt, moved.headers);
+            state.reports[nt] = moved;
+            afterLoad([moved.name + " set to " + TYPES[nt].label + "." + replacedMsg]);
+          });
+          act.appendChild(sel);
+          var rm = el("button", "icon-btn", "Remove"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + TYPES[t].label + " report " + rep.name);
+          rm.addEventListener("click", function () { delete state.reports[t]; afterLoad(["Removed " + rep.name + "."]); $("file-input").focus({ preventScroll: true }); });
+          act.appendChild(rm);
+        }
+        li.appendChild(act);
+        ul.appendChild(li);
+      });
+    }
+    function buildMapper() {
+      var wrap = $("map-reports"); wrap.textContent = "";
+      var issues = [];
+      TYPE_ORDER.forEach(function (t) {
+        var rep = state.reports[t]; if (!rep) return;
+        var d = document.createElement("details");
+        var sm = document.createElement("summary"); sm.appendChild(document.createTextNode(TYPES[t].label)); sm.appendChild(el("span", "slot-file", rep.name)); d.appendChild(sm);
+        var grid = el("div", "map-grid");
+        TYPES[t].fields.forEach(function (fd) {
+          var f = el("div", "field");
+          var lab = el("label", "", fd.label); lab.htmlFor = "map-" + t + "-" + fd.key;
+          var sel = document.createElement("select"); sel.id = "map-" + t + "-" + fd.key;
+          var none = document.createElement("option"); none.value = "-1"; none.textContent = "— not in file —"; sel.appendChild(none);
+          rep.headers.forEach(function (h, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = h; sel.appendChild(o); });
+          sel.value = String(rep.map[fd.key]);
+          sel.addEventListener("change", function () { rep.map[fd.key] = parseInt(sel.value, 10); runAudit(); updateMapStatus(); });
+          f.appendChild(lab); f.appendChild(sel); grid.appendChild(f);
+        });
+        d.appendChild(grid); wrap.appendChild(d);
+        var miss = TYPES[t].fields.filter(function (fd) { return rep.map[fd.key] < 0; }).map(function (fd) { return fd.label; });
+        if (rep.map.sku < 0 && !(t === "ledger" && rep.map.fnsku >= 0) && !(t === "costs" && rep.map.fnsku >= 0)) issues.push(TYPES[t].label + ": no SKU column mapped");
+        if ((t === "ledger" || t === "returns") && rep.map.qty < 0) issues.push(TYPES[t].label + ": no Quantity column (rows count as 1 unit)");
+      });
+      var s = $("map-status");
+      if (state.reports.ledger && !state.reports.reimb) issues.push("No Reimbursements report loaded: lost or damaged units are compared only with the ledger's own reconciliation");
+      if (!state.reports.ledger && !state.reports.returns && !state.reports.inbound) issues.push("Load an Inventory Ledger, Customer Returns, or Inbound Shipments report to find discrepancies");
+      s.className = "status " + (issues.length ? "err" : "ok");
+      s.textContent = issues.length ? issues.join(". ") + "." : "All loaded reports mapped. " + TYPE_ORDER.filter(function (t) { return state.reports[t]; }).map(function (t) { return TYPES[t].label; }).join(", ") + ".";
+    }
+    function updateMapStatus() { buildMapperKeepOpen(); }
+    function buildMapperKeepOpen() {
+      var open = Array.prototype.map.call(document.querySelectorAll("#map-reports details"), function (d) { return d.open; });
+      buildMapper();
+      Array.prototype.forEach.call(document.querySelectorAll("#map-reports details"), function (d, i) { d.open = !!open[i]; });
+    }
+
+    var pending = 0;
+    function readFiles(files) {
+      files = Array.prototype.slice.call(files || []); if (!files.length) return;
+      var msgs = [], left = files.length;
+      files.forEach(function (file) {
+        if (/\.xlsx?$/i.test(file.name)) { msgs.push(file.name + ": Excel files aren't read directly. In Excel, choose File → Save As → CSV."); if (--left === 0) finish(); return; }
+        if (file.size > 80 * 1024 * 1024) { msgs.push(file.name + ": over 80 MB. Export a shorter date range."); if (--left === 0) finish(); return; }
+        var rd = new FileReader();
+        rd.onload = function () { var r = addReport(String(rd.result), file.name); if (!r.ok) msgs.push(r.msg); else msgs.push(file.name + " → " + TYPES[r.type].label + (r.replaced ? " (replaced earlier file)" : "") + "."); if (--left === 0) finish(); };
+        rd.onerror = function () { msgs.push(file.name + ": could not read file."); if (--left === 0) finish(); };
+        rd.readAsText(file);
+      });
+      function finish() { state.sampleLoaded = false; afterLoad(msgs); if (Object.keys(state.reports).length) $("results").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+    function loadSample() {
+      state.reports = {};
+      ["ledger", "returns", "reimb", "inbound", "costs"].forEach(function (k) { addReport(SAMPLE[k].text, SAMPLE[k].name + " (fictional data)"); });
+      state.sampleLoaded = true;
+      if (!$("audit-date").value) $("audit-date").value = "2026-12-24";
+      afterLoad(["Sample seller data loaded: 5 fictional reports (Inventory Ledger, Customer Returns, Reimbursements, Inbound Shipments, SKU costs). Audit date 2026-12-24."]);
+    }
+
+    // ---------- events ----------
+    $("file-input").addEventListener("change", function (e) { readFiles(e.target.files); e.target.value = ""; });
+    var dz = $("dropzone");
+    ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("drag"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("drag"); }); });
+    dz.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files) readFiles(e.dataTransfer.files); });
+    window.addEventListener("dragover", function (e) { e.preventDefault(); });
+    window.addEventListener("drop", function (e) { e.preventDefault(); });
+    $("btn-sample").addEventListener("click", loadSample);
+    $("btn-clear").addEventListener("click", function () { state.reports = {}; state.sampleLoaded = false; afterLoad(["All reports cleared."]); });
+    $("btn-download-sample").addEventListener("click", function () {
+      var keys = ["ledger", "returns", "reimb", "inbound", "costs"];
+      keys.forEach(function (k, i) { setTimeout(function () { download(SAMPLE[k].name, SAMPLE[k].text); }, i * 400); });
+      toast("Downloading 5 sample CSVs.");
+    });
+    $("btn-show-more").addEventListener("click", function () { state.shown = (state.shown || PAGE) + PAGE; renderTable(); });
+    function setReview(v) { state.showReview = v; $("opt-show-review").checked = v; $("opt-show-review-2").checked = v; state.shown = PAGE; renderTable(); }
+    $("opt-show-review").addEventListener("change", function () { setReview(this.checked); });
+    $("opt-show-review-2").addEventListener("change", function () { setReview(this.checked); });
+    ["audit-date", "default-cost", "wh-window", "ret-wait", "ret-window", "inb-window", "opt-ledger-unrec"].forEach(function (id) {
+      $(id).addEventListener("change", function () { if (Object.keys(state.reports).length) runAudit(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+      c.addEventListener("click", function () {
+        state.filter = c.getAttribute("data-filter"); state.shown = PAGE;
+        Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
+        renderTable();
+      });
+    });
+    $("search").addEventListener("input", function () { state.search = this.value; state.shown = PAGE; renderTable(); });
+    $("case-select").addEventListener("change", function () { selectCase(this.value, false); });
+    $("case-seller").addEventListener("input", renderCase);
+    function copyText(text, okMsg) {
+      var t = $("case-text");
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback); } else fallback();
+      function fallback() { t.focus(); t.select(); try { document.execCommand("copy"); toast(okMsg); } catch (e) { toast("Select the text and copy it manually."); } }
+    }
+    $("btn-copy-case").addEventListener("click", function () { var t = $("case-text").value; if (!t) { toast("No case to copy yet."); return; } copyText(t, "Case text copied."); });
+    $("btn-download-case").addEventListener("click", function () { var t = $("case-text").value; if (!t) { toast("No case to download yet."); return; } download("fba-seller-central-case.txt", t, "text/plain;charset=utf-8"); });
+    $("btn-export-csv").addEventListener("click", function () { var rows = auditRows(false); if (rows.length < 2) { toast("No open discrepancies to export."); return; } download("fba-reimbursement-audit.csv", toCSV(rows)); toast("Audit CSV downloaded."); });
+    $("btn-export-all").addEventListener("click", function () { if (!state.findings.length) { toast("Nothing to export yet."); return; } download("fba-reimbursement-audit-all-rows.csv", toCSV(auditRows(true))); toast("All rows exported."); });
+    $("btn-print").addEventListener("click", function () { window.print(); });
+    $("btn-copy-email").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("maplineops@gmail.com").then(function () { toast("Email copied."); }, function () { toast("Email: maplineops@gmail.com"); });
+      else toast("Email: maplineops@gmail.com");
+    });
+
+    // Pro pack contents (single source for the Pro card list)
+    var PRO_ITEMS = [
+      "FBA Reconciliation & Claim Tracker workbook (.xlsx with live formulas, plus a .csv copy of every sheet): SKU cost list, warehouse lost & damaged reconciliation, customer-return non-receipt check, inbound shortage check, claim log, and summary dashboard.",
+      "6 ready-to-paste Seller Central templates in Markdown and printable HTML: Lost in Warehouse, Damaged in FC, Customer Return Non-Receipt, Inbound Shortage, Overcharged FBA Fee, and an escalation follow-up, plus a Claim Window Tracker CSV.",
+      "Python batch matcher (standard library only) that matches a folder of ledger, returns, reimbursements, inbound, and cost CSVs and writes the same audit CSV, with sample CSVs included.",
+      "Quick-Start Guide (Markdown and HTML) with the monthly reconciliation routine and where to download each report."
+    ];
+    (function () {
+      var ul = $("pro-list");
+      PRO_ITEMS.forEach(function (t) {
+        var li = document.createElement("li");
+        li.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        li.appendChild(el("span", "", t));
+        ul.appendChild(li);
+      });
+    })();
+
+    // default audit date = today (local)
+    (function () { var n = new Date(); $("audit-date").value = isoDate(n); })();
+    renderSlots();
+    loadSample();
+
+    window.__fbaAudit = { state: state, loadSample: loadSample, addReport: addReport, afterLoad: afterLoad, runAudit: runAudit, parseCSV: parseCSV, auditRows: auditRows, caseText: caseText, detectType: detectType, SAMPLE: SAMPLE };
+  })();
+  </script>
+</body>
+</html>

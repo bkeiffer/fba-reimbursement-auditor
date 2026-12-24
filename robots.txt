@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maplineops-fba-auditor.pages.dev/sitemap.xml
